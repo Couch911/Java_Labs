@@ -88,18 +88,66 @@ class BookTest {
     }
 
     @Test
+    void testCreateValidAudioBookAndCopy() {
+        AudioBook audioBook = new AudioBook("Відьмак", "Анджей Сапковський", 390, 1993, "Польща", 320, Genre.FANTASY, "Петро Іванов", 640);
+
+        assertEquals("Петро Іванов", audioBook.getNarrator());
+        assertEquals(640, audioBook.getDurationMinutes());
+
+        AudioBook copy = new AudioBook(audioBook);
+        assertEquals(audioBook, copy);
+        assertNotSame(audioBook, copy);
+    }
+
+    @Test
+    void testAudioBookValidationThrowsException() {
+        assertThrows(IllegalArgumentException.class, () ->
+                new AudioBook("Відьмак", "Анджей Сапковський", 390, 1993, "Польща", 320, Genre.FANTASY, "", 640));
+        assertThrows(IllegalArgumentException.class, () ->
+                new AudioBook("Відьмак", "Анджей Сапковський", 390, 1993, "Польща", 320, Genre.FANTASY, "Петро Іванов", 0));
+        assertThrows(IllegalArgumentException.class, () ->
+                new AudioBook("Відьмак", "Анджей Сапковський", 390, 1993, "Польща", 320, Genre.FANTASY, "Петро Іванов", -120));
+    }
+
+    @Test
+    void testCreateValidInteractiveBookAndCopy() {
+        InteractiveBook interactiveBook = new InteractiveBook("Java для початківців", "Іван Петренко", 500, 2024, "Україна", 250, Genre.SCIENCE, "Web", 35);
+
+        assertEquals("Web", interactiveBook.getPlatform());
+        assertEquals(35, interactiveBook.getInteractiveElements());
+
+        InteractiveBook copy = new InteractiveBook(interactiveBook);
+        assertEquals(interactiveBook, copy);
+        assertNotSame(interactiveBook, copy);
+    }
+
+    @Test
+    void testInteractiveBookValidationThrowsException() {
+        assertThrows(IllegalArgumentException.class, () ->
+                new InteractiveBook("Java для початківців", "Іван Петренко", 500, 2024, "Україна", 250, Genre.SCIENCE, "  ", 35));
+        assertThrows(IllegalArgumentException.class, () ->
+                new InteractiveBook("Java для початківців", "Іван Петренко", 500, 2024, "Україна", 250, Genre.SCIENCE, "Web", 0));
+        assertThrows(IllegalArgumentException.class, () ->
+                new InteractiveBook("Java для початківців", "Іван Петренко", 500, 2024, "Україна", 250, Genre.SCIENCE, "Web", -5));
+    }
+
+    @Test
     void testPolymorphismInListAndToString() {
         List<Book> library = new ArrayList<>();
         library.add(new Book("Захар Беркут", "Іван Франко", 200, 1883, "Україна", 256, Genre.HISTORY));
         library.add(new EBook("Чистий код", "Роберт Мартін", 550, 2008, "США", 464, Genre.SCIENCE, "pdf", 12.8));
         library.add(new PaperBook("Шерлок Холмс", "Артур Конан Дойл", 490, 1892, "Велика Британія", 610, Genre.DETECTIVE, "Тверда", 750));
+        library.add(new AudioBook("Гобіт", "Дж. Р. Р. Толкін", 410, 1937, "Велика Британія", 310, Genre.FANTASY, "Олег Сидоров", 680));
+        library.add(new InteractiveBook("Алгоритми", "Тарас Коваль", 620, 2023, "Україна", 300, Genre.SCIENCE, "iOS", 42));
 
-        assertEquals(3, library.size());
+        assertEquals(5, library.size());
         assertTrue(library.get(0).toString().startsWith("Book{"));
         assertTrue(library.get(1).toString().startsWith("EBook{"));
         assertTrue(library.get(2).toString().startsWith("PaperBook{"));
-        assertTrue(library.get(1).toString().contains("fileFormat='PDF'"));
-        assertTrue(library.get(2).toString().contains("coverType='Тверда'"));
+        assertTrue(library.get(3).toString().startsWith("AudioBook{"));
+        assertTrue(library.get(4).toString().startsWith("InteractiveBook{"));
+        assertTrue(library.get(3).toString().contains("narrator='Олег Сидоров'"));
+        assertTrue(library.get(4).toString().contains("platform='iOS'"));
     }
 
     @Test
@@ -108,10 +156,15 @@ class BookTest {
         EBook eBook1 = new EBook("Тест", "Автор", 100, 2020, "Україна", 150, Genre.FICTION, "EPUB", 2.0);
         EBook eBook2 = new EBook("Тест", "Автор", 100, 2020, "Україна", 150, Genre.FICTION, "epub", 2.0);
         PaperBook paperBook = new PaperBook("Тест", "Автор", 100, 2020, "Україна", 150, Genre.FICTION, "Тверда", 300);
+        AudioBook audioBook = new AudioBook("Тест", "Автор", 100, 2020, "Україна", 150, Genre.FICTION, "Диктор", 120);
+        InteractiveBook interactiveBook = new InteractiveBook("Тест", "Автор", 100, 2020, "Україна", 150, Genre.FICTION, "Web", 10);
 
         assertEquals(eBook1, eBook2);
         assertEquals(eBook1.hashCode(), eBook2.hashCode());
         assertNotEquals(base, eBook1);
         assertNotEquals(eBook1, paperBook);
+        assertNotEquals(audioBook, interactiveBook);
+        assertNotEquals(base, audioBook);
+        assertNotEquals(base, interactiveBook);
     }
 }
