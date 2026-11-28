@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Scanner;
 
-/** Драйвер програми для роботи з книгами (базовими, електронними та паперовими). */
+/** Драйвер програми для роботи з ієрархією книг у спільній колекції ArrayList. */
 public class Main {
 
     private static final Scanner SCANNER = new Scanner(System.in);
@@ -27,12 +27,9 @@ public class Main {
                 String choice = readLine("Вибрано: ");
 
                 switch (choice) {
-                    case "1" -> createBook();
-                    case "2" -> createEBook();
-                    case "3" -> createPaperBook();
-                    case "4" -> printAllBooks();
-                    case "5" -> copyBook();
-                    case "0" -> working = false;
+                    case "1" -> createObjectMenu();
+                    case "2" -> printAllBooks();
+                    case "3" -> working = false;
                     default -> System.out.println("Виберіть вірний пункт меню.");
                 }
             }
@@ -46,18 +43,37 @@ public class Main {
 
     /** Виводить інформаційну шапку програми. */
     private static void printHeader() {
-        System.out.println("Практична робота №7");
+        System.out.println("Практична робота №8");
         System.out.println("Виконав: Бондаренко К.О., група ІН-41/1");
     }
 
     /** Виводить пункти головного меню. */
     private static void printMenu() {
-        System.out.println("\n1. Створити базову книгу (Book)");
-        System.out.println("2. Створити електронну книгу (EBook)");
-        System.out.println("3. Створити паперову книгу (PaperBook)");
-        System.out.println("4. Вивести всі створені книги");
-        System.out.println("5. Скопіювати існуючу книгу");
-        System.out.println("0. Завершити роботу");
+        System.out.println("\n1. Створити новий об'єкт");
+        System.out.println("2. Вивести інформацію про всі об'єкти");
+        System.out.println("3. Завершити роботу програми");
+    }
+
+    /** Відображає підменю вибору типу об'єкта з можливістю повернення. */
+    private static void createObjectMenu() {
+        System.out.println("\nОберіть тип об'єкта:");
+        System.out.println("1. Базова книга Book");
+        System.out.println("2. Електронна книга EBook");
+        System.out.println("3. Паперова книга PaperBook");
+        System.out.println("4. Аудіокнига AudioBook");
+        System.out.println("5. Інтерактивна книга InteractiveBook");
+        System.out.println("0. Повернутися до головного меню");
+
+        String choice = readLine("Вибрано: ");
+        switch (choice) {
+            case "1" -> createBook();
+            case "2" -> createEBook();
+            case "3" -> createPaperBook();
+            case "4" -> createAudioBook();
+            case "5" -> createInteractiveBook();
+            case "0" -> System.out.println("Повернення до головного меню.");
+            default -> System.out.println("Виберіть вірний пункт меню.");
+        }
     }
 
     /** Зчитує спільні базові поля для будь-якого типу книги. */
@@ -92,8 +108,8 @@ public class Main {
     private static void createEBook() {
         System.out.println("\nВведіть дані для електронної книги:");
         BaseBookData base = readBaseBookData();
-        String fileFormat = readNonEmptyLine("Формат файлу : ");
-        double fileSizeMb = readDouble("Розмір файлу : ");
+        String fileFormat = readNonEmptyLine("Формат файлу: ");
+        double fileSizeMb = readDouble("Розмір файлу МБ: ");
 
         try {
             Book eBook = new EBook(base.title(), base.author(), base.price(), base.year(),
@@ -110,7 +126,7 @@ public class Main {
     private static void createPaperBook() {
         System.out.println("\nВведіть дані для паперової книги:");
         BaseBookData base = readBaseBookData();
-        String coverType = readNonEmptyLine("Тип обкладинки Тверда, М'яка тощо: ");
+        String coverType = readNonEmptyLine("Тип обкладинки: ");
         int weightGrams = readInt("Вага книги г: ");
 
         try {
@@ -124,6 +140,42 @@ public class Main {
         }
     }
 
+    /** Створює аудіокнигу та додає її до спільної колекції. */
+    private static void createAudioBook() {
+        System.out.println("\nВведіть дані для аудіокниги:");
+        BaseBookData base = readBaseBookData();
+        String narrator = readNonEmptyLine("Диктор: ");
+        int durationMinutes = readInt("Тривалість (хв): ");
+
+        try {
+            Book audioBook = new AudioBook(base.title(), base.author(), base.price(), base.year(),
+                    base.country(), base.pages(), base.genre(), narrator, durationMinutes);
+            BOOKS.add(audioBook);
+            System.out.println("Аудіокнигу додано: " + audioBook);
+        } catch (IllegalArgumentException e) {
+            System.out.println("Помилка: " + e.getMessage());
+            System.out.println("Аудіокнигу не створено.");
+        }
+    }
+
+    /** Створює інтерактивну книгу та додає її до спільної колекції. */
+    private static void createInteractiveBook() {
+        System.out.println("\nВведіть дані для інтерактивної книги:");
+        BaseBookData base = readBaseBookData();
+        String platform = readNonEmptyLine("Платформа книги: ");
+        int interactiveElements = readInt("Кількість інтерактивних елементів: ");
+
+        try {
+            Book interactiveBook = new InteractiveBook(base.title(), base.author(), base.price(), base.year(),
+                    base.country(), base.pages(), base.genre(), platform, interactiveElements);
+            BOOKS.add(interactiveBook);
+            System.out.println("Інтерактивну книгу додано: " + interactiveBook);
+        } catch (IllegalArgumentException e) {
+            System.out.println("Помилка: " + e.getMessage());
+            System.out.println("Інтерактивну книгу не створено.");
+        }
+    }
+
     /** Виводить список жанрів та повертає обраний елемент Genre. */
     private static Genre readGenre() {
         Genre[] genres = Genre.values();
@@ -133,7 +185,7 @@ public class Main {
         }
 
         while (true) {
-            String input = readNonEmptyLine("Жанр номер або назва: ");
+            String input = readNonEmptyLine("Жанр (номер або назва): ");
             try {
                 int index = Integer.parseInt(input);
                 if (index >= 1 && index <= genres.length) {
@@ -163,34 +215,6 @@ public class Main {
             Book book = BOOKS.get(i);
             System.out.println((i + 1) + ". " + book);
         }
-    }
-
-    /** Створює копію обраної книги з урахуванням її фактичного підкласу. */
-    private static void copyBook() {
-        if (BOOKS.isEmpty()) {
-            System.out.println("Список книг порожній. Спочатку створіть хоча б одну книгу.");
-            return;
-        }
-
-        printAllBooks();
-        int number = readInt("Введіть номер книги для копіювання: ");
-        if (number < 1 || number > BOOKS.size()) {
-            System.out.println("Невірний номер книги.");
-            return;
-        }
-
-        Book original = BOOKS.get(number - 1);
-        Book copy;
-        if (original instanceof EBook eBook) {
-            copy = new EBook(eBook);
-        } else if (original instanceof PaperBook paperBook) {
-            copy = new PaperBook(paperBook);
-        } else {
-            copy = new Book(original);
-        }
-
-        BOOKS.add(copy);
-        System.out.println("Створено копію книги: " + copy);
     }
 
     /** Зчитує рядок з клавіатури без крайніх пробілів. */
@@ -237,7 +261,7 @@ public class Main {
             try {
                 return Double.parseDouble(line);
             } catch (NumberFormatException e) {
-                System.out.println("Введіть число наприклад, 4.5.");
+                System.out.println("Введіть число, наприклад 5");
             }
         }
     }
