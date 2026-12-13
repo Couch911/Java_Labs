@@ -10,15 +10,17 @@ public class Main {
 
     private static final Scanner SCANNER = new Scanner(System.in);
     private static final List<Book> BOOKS = new ArrayList<>();
+    private static final String DATA_FILE = "input.json";
 
     /** Допоміжний запис для спільних базових полів книги. */
     private record BaseBookData(String title, String author, int price, int year,
                                 String country, int pages, Genre genre) {
     }
 
-    /** Запускає програму, виводить шапку та обробляє головне меню. */
+    /** Запускає програму, виводить шапку, завантажує дані з файлу та обробляє меню. */
     public static void main(String[] args) {
         printHeader();
+        BOOKS.addAll(BookJsonStorage.loadFromJson(DATA_FILE));
 
         try {
             boolean working = true;
@@ -37,13 +39,14 @@ public class Main {
             System.out.println("\nВведення завершено.");
         }
 
+        BookJsonStorage.saveToJson(BOOKS, DATA_FILE);
         System.out.println("Роботу закінчено.");
         SCANNER.close();
     }
 
     /** Виводить інформаційну шапку програми. */
     private static void printHeader() {
-        System.out.println("Практична робота №8");
+        System.out.println("Практична робота №9");
         System.out.println("Виконав: Бондаренко К.О., група ІН-41/1");
     }
 
