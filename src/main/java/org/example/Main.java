@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Scanner;
 
-/** Драйвер програми для роботи з ієрархією книг у спільній колекції ArrayList. */
+/** Драйвер програми для роботи з ієрархією книг, файлами та пошуком у колекції ArrayList. */
 public class Main {
 
     private static final Scanner SCANNER = new Scanner(System.in);
@@ -29,9 +29,10 @@ public class Main {
                 String choice = readLine("Вибрано: ");
 
                 switch (choice) {
-                    case "1" -> createObjectMenu();
-                    case "2" -> printAllBooks();
-                    case "3" -> working = false;
+                    case "1" -> searchObjectMenu();
+                    case "2" -> createObjectMenu();
+                    case "3" -> printAllBooks();
+                    case "4" -> working = false;
                     default -> System.out.println("Виберіть вірний пункт меню.");
                 }
             }
@@ -46,15 +47,125 @@ public class Main {
 
     /** Виводить інформаційну шапку програми. */
     private static void printHeader() {
-        System.out.println("Практична робота №9");
+        System.out.println("Практична робота №10");
         System.out.println("Виконав: Бондаренко К.О., група ІН-41/1");
     }
 
     /** Виводить пункти головного меню. */
     private static void printMenu() {
-        System.out.println("\n1. Створити новий об'єкт");
-        System.out.println("2. Вивести інформацію про всі об'єкти");
-        System.out.println("3. Завершити роботу програми");
+        System.out.println("\n1. Пошук об'єкта");
+        System.out.println("2. Створити новий об'єкт");
+        System.out.println("3. Вивести інформацію про всі об'єкти");
+        System.out.println("4. Завершити роботу програми");
+    }
+
+    /** Відображає підменю пошуку об'єктів за різними критеріями. */
+    private static void searchObjectMenu() {
+        if (BOOKS.isEmpty()) {
+            System.out.println("Список книг порожній. Пошук неможливий.");
+            return;
+        }
+
+        boolean inSearchMenu = true;
+        while (inSearchMenu) {
+            System.out.println("\nОберіть критерій пошуку:");
+            System.out.println("1. Пошук за назвою");
+            System.out.println("2. Пошук за автором");
+            System.out.println("3. Пошук за жанром");
+            System.out.println("4. Пошук за максимальною ціною");
+            System.out.println("0. Повернутися до головного меню");
+
+            String choice = readLine("Вибрано: ");
+            switch (choice) {
+                case "1" -> {
+                    String query = readNonEmptyLine("Введіть назву або частину назви: ");
+                    printSearchResults(findByTitle(BOOKS, query));
+                }
+                case "2" -> {
+                    String query = readNonEmptyLine("Введіть автора або частину імені: ");
+                    printSearchResults(findByAuthor(BOOKS, query));
+                }
+                case "3" -> {
+                    Genre genre = readGenre();
+                    printSearchResults(findByGenre(BOOKS, genre));
+                }
+                case "4" -> {
+                    int maxPrice = readInt("Введіть максимальну ціну: ");
+                    if (maxPrice <= 0) {
+                        System.out.println("Ціна має бути більшою за 0.");
+                    } else {
+                        printSearchResults(findByMaxPrice(BOOKS, maxPrice));
+                    }
+                }
+                case "0" -> {
+                    System.out.println("Повернення до головного меню.");
+                    inSearchMenu = false;
+                }
+                default -> System.out.println("Виберіть вірний пункт меню.");
+            }
+        }
+    }
+
+    /** Шукає книги за частковим збігом назви без урахування регістру. */
+    public static List<Book> findByTitle(List<Book> books, String query) {
+        List<Book> results = new ArrayList<>();
+        String normalized = query.trim().toLowerCase();
+        for (int i = 0; i < books.size(); i++) {
+            Book book = books.get(i);
+            if (book.getTitle().toLowerCase().contains(normalized)) {
+                results.add(book);
+            }
+        }
+        return results;
+    }
+
+    /** Шукає книги за частковим збігом автора без урахування регістру. */
+    public static List<Book> findByAuthor(List<Book> books, String query) {
+        List<Book> results = new ArrayList<>();
+        String normalized = query.trim().toLowerCase();
+        for (int i = 0; i < books.size(); i++) {
+            Book book = books.get(i);
+            if (book.getAuthor().toLowerCase().contains(normalized)) {
+                results.add(book);
+            }
+        }
+        return results;
+    }
+
+    /** Шукає книги за точним збігом жанру. */
+    public static List<Book> findByGenre(List<Book> books, Genre genre) {
+        List<Book> results = new ArrayList<>();
+        for (int i = 0; i < books.size(); i++) {
+            Book book = books.get(i);
+            if (book.getGenre() == genre) {
+                results.add(book);
+            }
+        }
+        return results;
+    }
+
+    /** Шукає книги, ціна яких не перевищує задану межу. */
+    public static List<Book> findByMaxPrice(List<Book> books, int maxPrice) {
+        List<Book> results = new ArrayList<>();
+        for (int i = 0; i < books.size(); i++) {
+            Book book = books.get(i);
+            if (book.getPrice() <= maxPrice) {
+                results.add(book);
+            }
+        }
+        return results;
+    }
+
+    /** Виводить результати пошуку або повідомлення про їх відсутність. */
+    private static void printSearchResults(List<Book> results) {
+        if (results.isEmpty()) {
+            System.out.println("Жоден об'єкт не відповідає умовам пошуку.");
+            return;
+        }
+        System.out.println("\nЗнайдено об'єктів: " + results.size());
+        for (int i = 0; i < results.size(); i++) {
+            System.out.println((i + 1) + ". " + results.get(i));
+        }
     }
 
     /** Відображає підменю вибору типу об'єкта з можливістю повернення. */
