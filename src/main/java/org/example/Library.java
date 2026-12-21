@@ -1,0 +1,148 @@
+package org.example;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+/** Клас-контейнер, що описує бібліотеку та зберігає колекцію книг із кількістю примірників. */
+public class Library {
+
+    private String name;
+    private String address;
+    private final ArrayList<Book> books;
+    private final ArrayList<Integer> quantities;
+
+    /** Створює бібліотеку із заданою назвою та адресою. */
+    public Library(String name, String address) {
+        setName(name);
+        setAddress(address);
+        this.books = new ArrayList<>();
+        this.quantities = new ArrayList<>();
+    }
+
+    /** Повертає назву бібліотеки. */
+    public String getName() {
+        return name;
+    }
+
+    /** Встановлює назву бібліотеки. */
+    public void setName(String name) {
+        if (name == null || name.isBlank()) {
+            throw new IllegalArgumentException("Назва бібліотеки не може бути порожньою");
+        }
+        this.name = name.trim();
+    }
+
+    /** Повертає адресу бібліотеки. */
+    public String getAddress() {
+        return address;
+    }
+
+    /** Встановлює адресу бібліотеки. */
+    public void setAddress(String address) {
+        if (address == null || address.isBlank()) {
+            throw new IllegalArgumentException("Адреса бібліотеки не може бути порожньою");
+        }
+        this.address = address.trim();
+    }
+
+    /** Додає книгу з указаною кількістю або збільшує кількість існуючої книги. */
+    public void addNewBook(Book bk, int quantity) {
+        if (bk == null) {
+            throw new IllegalArgumentException("Книга не може бути null");
+        }
+        if (quantity <= 0) {
+            throw new IllegalArgumentException("Кількість примірників має бути більшою за 0, отримано: " + quantity);
+        }
+
+        for (int i = 0; i < books.size(); i++) {
+            if (books.get(i).equals(bk)) {
+                quantities.set(i, quantities.get(i) + quantity);
+                return;
+            }
+        }
+
+        books.add(bk);
+        quantities.add(quantity);
+    }
+
+    /** Повертає незмінний список книг у бібліотеці. */
+    public List<Book> getBooks() {
+        return Collections.unmodifiableList(books);
+    }
+
+    /** Повертає кількість примірників книги за індексом у колекції. */
+    public int getQuantity(int index) {
+        return quantities.get(index);
+    }
+
+    /** Повертає кількість примірників для заданої книги або 0, якщо її немає. */
+    public int getQuantity(Book bk) {
+        for (int i = 0; i < books.size(); i++) {
+            if (books.get(i).equals(bk)) {
+                return quantities.get(i);
+            }
+        }
+        return 0;
+    }
+
+    /** Повертає кількість унікальних позицій книг у бібліотеці. */
+    public int size() {
+        return books.size();
+    }
+
+    /** Перевіряє, чи порожня бібліотека. */
+    public boolean isEmpty() {
+        return books.isEmpty();
+    }
+
+    /** Шукає книги за частковим збігом назви без урахування регістру. */
+    public List<Book> findByTitle(String query) {
+        List<Book> results = new ArrayList<>();
+        String normalized = query.trim().toLowerCase();
+        for (int i = 0; i < books.size(); i++) {
+            Book book = books.get(i);
+            if (book.getTitle().toLowerCase().contains(normalized)) {
+                results.add(book);
+            }
+        }
+        return results;
+    }
+
+    /** Шукає книги за частковим збігом автора без урахування регістру. */
+    public List<Book> findByAuthor(String query) {
+        List<Book> results = new ArrayList<>();
+        String normalized = query.trim().toLowerCase();
+        for (int i = 0; i < books.size(); i++) {
+            Book book = books.get(i);
+            if (book.getAuthor().toLowerCase().contains(normalized)) {
+                results.add(book);
+            }
+        }
+        return results;
+    }
+
+    /** Шукає книги за точним збігом жанру. */
+    public List<Book> findByGenre(Genre genre) {
+        List<Book> results = new ArrayList<>();
+        for (int i = 0; i < books.size(); i++) {
+            Book book = books.get(i);
+            if (book.getGenre() == genre) {
+                results.add(book);
+            }
+        }
+        return results;
+    }
+
+    /** Шукає книги, ціна яких не перевищує задану межу. */
+    public List<Book> findByMaxPrice(int maxPrice) {
+        List<Book> results = new ArrayList<>();
+        for (int i = 0; i < books.size(); i++) {
+            Book book = books.get(i);
+            if (book.getPrice() <= maxPrice) {
+                results.add(book);
+            }
+        }
+        return results;
+    }
+}

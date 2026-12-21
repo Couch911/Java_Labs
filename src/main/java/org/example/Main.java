@@ -1,15 +1,14 @@
 package org.example;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Scanner;
 
-/** Драйвер програми для роботи з ієрархією книг, файлами та пошуком у колекції ArrayList. */
+/** Драйвер програми для роботи з бібліотекою книг, файлами JSON та пошуком. */
 public class Main {
 
     private static final Scanner SCANNER = new Scanner(System.in);
-    private static final List<Book> BOOKS = new ArrayList<>();
+    private static final Library LIBRARY = new Library("Центральна бібліотека", "м. Суми, вул. Соборна, 1");
     private static final String DATA_FILE = "input.json";
 
     /** Допоміжний запис для спільних базових полів книги. */
@@ -17,10 +16,10 @@ public class Main {
                                 String country, int pages, Genre genre) {
     }
 
-    /** Запускає програму, виводить шапку, завантажує дані з файлу та обробляє меню. */
+    /** Запускає програму, виводить шапку, завантажує дані у бібліотеку та обробляє меню. */
     public static void main(String[] args) {
         printHeader();
-        BOOKS.addAll(BookJsonStorage.loadFromJson(DATA_FILE));
+        BookJsonStorage.loadLibraryFromJson(LIBRARY, DATA_FILE);
 
         try {
             boolean working = true;
@@ -40,15 +39,16 @@ public class Main {
             System.out.println("\nВведення завершено.");
         }
 
-        BookJsonStorage.saveToJson(BOOKS, DATA_FILE);
+        BookJsonStorage.saveLibraryToJson(LIBRARY, DATA_FILE);
         System.out.println("Роботу закінчено.");
         SCANNER.close();
     }
 
     /** Виводить інформаційну шапку програми. */
     private static void printHeader() {
-        System.out.println("Практична робота №10");
+        System.out.println("Практична робота №11");
         System.out.println("Виконав: Бондаренко К.О., група ІН-41/1");
+        System.out.println(LIBRARY.getName() + " (" + LIBRARY.getAddress() + ")");
     }
 
     /** Виводить пункти головного меню. */
@@ -59,10 +59,10 @@ public class Main {
         System.out.println("4. Завершити роботу програми");
     }
 
-    /** Відображає підменю пошуку об'єктів за різними критеріями. */
+    /** Відображає підменю пошуку об'єктів у бібліотеці за різними критеріями. */
     private static void searchObjectMenu() {
-        if (BOOKS.isEmpty()) {
-            System.out.println("Список книг порожній. Пошук неможливий.");
+        if (LIBRARY.isEmpty()) {
+            System.out.println("Бібліотека порожня. Пошук неможливий.");
             return;
         }
 
@@ -79,22 +79,22 @@ public class Main {
             switch (choice) {
                 case "1" -> {
                     String query = readNonEmptyLine("Введіть назву або частину назви: ");
-                    printSearchResults(findByTitle(BOOKS, query));
+                    printSearchResults(LIBRARY.findByTitle(query));
                 }
                 case "2" -> {
                     String query = readNonEmptyLine("Введіть автора або частину імені: ");
-                    printSearchResults(findByAuthor(BOOKS, query));
+                    printSearchResults(LIBRARY.findByAuthor(query));
                 }
                 case "3" -> {
                     Genre genre = readGenre();
-                    printSearchResults(findByGenre(BOOKS, genre));
+                    printSearchResults(LIBRARY.findByGenre(genre));
                 }
                 case "4" -> {
                     int maxPrice = readInt("Введіть максимальну ціну: ");
                     if (maxPrice <= 0) {
                         System.out.println("Ціна має бути більшою за 0.");
                     } else {
-                        printSearchResults(findByMaxPrice(BOOKS, maxPrice));
+                        printSearchResults(LIBRARY.findByMaxPrice(maxPrice));
                     }
                 }
                 case "0" -> {
@@ -106,57 +106,43 @@ public class Main {
         }
     }
 
-    /** Шукає книги за частковим збігом назви без урахування регістру. */
+    /** Шукає книги за частковим збігом назви у переданому списку. */
     public static List<Book> findByTitle(List<Book> books, String query) {
-        List<Book> results = new ArrayList<>();
-        String normalized = query.trim().toLowerCase();
+        Library temp = new Library(LIBRARY.getName(), LIBRARY.getAddress());
         for (int i = 0; i < books.size(); i++) {
-            Book book = books.get(i);
-            if (book.getTitle().toLowerCase().contains(normalized)) {
-                results.add(book);
-            }
+            temp.addNewBook(books.get(i), 1);
         }
-        return results;
+        return temp.findByTitle(query);
     }
 
-    /** Шукає книги за частковим збігом автора без урахування регістру. */
+    /** Шукає книги за частковим збігом автора у переданому списку. */
     public static List<Book> findByAuthor(List<Book> books, String query) {
-        List<Book> results = new ArrayList<>();
-        String normalized = query.trim().toLowerCase();
+        Library temp = new Library(LIBRARY.getName(), LIBRARY.getAddress());
         for (int i = 0; i < books.size(); i++) {
-            Book book = books.get(i);
-            if (book.getAuthor().toLowerCase().contains(normalized)) {
-                results.add(book);
-            }
+            temp.addNewBook(books.get(i), 1);
         }
-        return results;
+        return temp.findByAuthor(query);
     }
 
-    /** Шукає книги за точним збігом жанру. */
+    /** Шукає книги за точним збігом жанру у переданому списку. */
     public static List<Book> findByGenre(List<Book> books, Genre genre) {
-        List<Book> results = new ArrayList<>();
+        Library temp = new Library(LIBRARY.getName(), LIBRARY.getAddress());
         for (int i = 0; i < books.size(); i++) {
-            Book book = books.get(i);
-            if (book.getGenre() == genre) {
-                results.add(book);
-            }
+            temp.addNewBook(books.get(i), 1);
         }
-        return results;
+        return temp.findByGenre(genre);
     }
 
-    /** Шукає книги, ціна яких не перевищує задану межу. */
+    /** Шукає книги за максимальною ціною у переданому списку. */
     public static List<Book> findByMaxPrice(List<Book> books, int maxPrice) {
-        List<Book> results = new ArrayList<>();
+        Library temp = new Library(LIBRARY.getName(), LIBRARY.getAddress());
         for (int i = 0; i < books.size(); i++) {
-            Book book = books.get(i);
-            if (book.getPrice() <= maxPrice) {
-                results.add(book);
-            }
+            temp.addNewBook(books.get(i), 1);
         }
-        return results;
+        return temp.findByMaxPrice(maxPrice);
     }
 
-    /** Виводить результати пошуку або повідомлення про їх відсутність. */
+    /** Виводить результати пошуку із зазначенням кількості примірників у бібліотеці. */
     private static void printSearchResults(List<Book> results) {
         if (results.isEmpty()) {
             System.out.println("Жоден об'єкт не відповідає умовам пошуку.");
@@ -164,7 +150,9 @@ public class Main {
         }
         System.out.println("\nЗнайдено об'єктів: " + results.size());
         for (int i = 0; i < results.size(); i++) {
-            System.out.println((i + 1) + ". " + results.get(i));
+            Book book = results.get(i);
+            int quantity = LIBRARY.getQuantity(book);
+            System.out.println((i + 1) + ". [Кількість: " + quantity + "] " + book);
         }
     }
 
@@ -202,88 +190,93 @@ public class Main {
         return new BaseBookData(title, author, price, year, country, pages, genre);
     }
 
-    /** Створює базову книгу та додає її до спільної колекції. */
+    /** Створює базову книгу та додає її до бібліотеки. */
     private static void createBook() {
         System.out.println("\nВведіть дані для базової книги:");
         BaseBookData base = readBaseBookData();
+        int quantity = readInt("Кількість примірників: ");
 
         try {
             Book book = new Book(base.title(), base.author(), base.price(), base.year(),
                     base.country(), base.pages(), base.genre());
-            BOOKS.add(book);
-            System.out.println("Книгу додано: " + book);
+            LIBRARY.addNewBook(book, quantity);
+            System.out.println("Книгу додано до бібліотеки (кількість: " + LIBRARY.getQuantity(book) + "): " + book);
         } catch (IllegalArgumentException e) {
             System.out.println("Помилка: " + e.getMessage());
             System.out.println("Книгу не створено.");
         }
     }
 
-    /** Створює електронну книгу та додає її до спільної колекції. */
+    /** Створює електронну книгу та додає її до бібліотеки. */
     private static void createEBook() {
         System.out.println("\nВведіть дані для електронної книги:");
         BaseBookData base = readBaseBookData();
         String fileFormat = readNonEmptyLine("Формат файлу: ");
         double fileSizeMb = readDouble("Розмір файлу МБ: ");
+        int quantity = readInt("Кількість примірників: ");
 
         try {
             Book eBook = new EBook(base.title(), base.author(), base.price(), base.year(),
                     base.country(), base.pages(), base.genre(), fileFormat, fileSizeMb);
-            BOOKS.add(eBook);
-            System.out.println("Електронну книгу додано: " + eBook);
+            LIBRARY.addNewBook(eBook, quantity);
+            System.out.println("Електронну книгу додано (кількість: " + LIBRARY.getQuantity(eBook) + "): " + eBook);
         } catch (IllegalArgumentException e) {
             System.out.println("Помилка: " + e.getMessage());
             System.out.println("Електронну книгу не створено.");
         }
     }
 
-    /** Створює паперову книгу та додає її до спільної колекції. */
+    /** Створює паперову книгу та додає її до бібліотеки. */
     private static void createPaperBook() {
         System.out.println("\nВведіть дані для паперової книги:");
         BaseBookData base = readBaseBookData();
         String coverType = readNonEmptyLine("Тип обкладинки: ");
         int weightGrams = readInt("Вага книги г: ");
+        int quantity = readInt("Кількість примірників: ");
 
         try {
             Book paperBook = new PaperBook(base.title(), base.author(), base.price(), base.year(),
                     base.country(), base.pages(), base.genre(), coverType, weightGrams);
-            BOOKS.add(paperBook);
-            System.out.println("Паперову книгу додано: " + paperBook);
+            LIBRARY.addNewBook(paperBook, quantity);
+            System.out.println("Паперову книгу додано (кількість: " + LIBRARY.getQuantity(paperBook) + "): " + paperBook);
         } catch (IllegalArgumentException e) {
             System.out.println("Помилка: " + e.getMessage());
             System.out.println("Паперову книгу не створено.");
         }
     }
 
-    /** Створює аудіокнигу та додає її до спільної колекції. */
+    /** Створює аудіокнигу та додає її до бібліотеки. */
     private static void createAudioBook() {
         System.out.println("\nВведіть дані для аудіокниги:");
         BaseBookData base = readBaseBookData();
         String narrator = readNonEmptyLine("Диктор: ");
         int durationMinutes = readInt("Тривалість (хв): ");
+        int quantity = readInt("Кількість примірників: ");
 
         try {
             Book audioBook = new AudioBook(base.title(), base.author(), base.price(), base.year(),
                     base.country(), base.pages(), base.genre(), narrator, durationMinutes);
-            BOOKS.add(audioBook);
-            System.out.println("Аудіокнигу додано: " + audioBook);
+            LIBRARY.addNewBook(audioBook, quantity);
+            System.out.println("Аудіокнигу додано (кількість: " + LIBRARY.getQuantity(audioBook) + "): " + audioBook);
         } catch (IllegalArgumentException e) {
             System.out.println("Помилка: " + e.getMessage());
             System.out.println("Аудіокнигу не створено.");
         }
     }
 
-    /** Створює інтерактивну книгу та додає її до спільної колекції. */
+    /** Створює інтерактивну книгу та додає її до бібліотеки. */
     private static void createInteractiveBook() {
         System.out.println("\nВведіть дані для інтерактивної книги:");
         BaseBookData base = readBaseBookData();
         String platform = readNonEmptyLine("Платформа книги: ");
         int interactiveElements = readInt("Кількість інтерактивних елементів: ");
+        int quantity = readInt("Кількість примірників: ");
 
         try {
             Book interactiveBook = new InteractiveBook(base.title(), base.author(), base.price(), base.year(),
                     base.country(), base.pages(), base.genre(), platform, interactiveElements);
-            BOOKS.add(interactiveBook);
-            System.out.println("Інтерактивну книгу додано: " + interactiveBook);
+            LIBRARY.addNewBook(interactiveBook, quantity);
+            System.out.println("Інтерактивну книгу додано (кількість: " + LIBRARY.getQuantity(interactiveBook) + "): " + interactiveBook);
         } catch (IllegalArgumentException e) {
             System.out.println("Помилка: " + e.getMessage());
             System.out.println("Інтерактивну книгу не створено.");
@@ -318,16 +311,16 @@ public class Main {
         }
     }
 
-    /** Поліморфно виводить список усіх створених книг через базовий тип Book. */
+    /** Поліморфно виводить усі книги бібліотеки разом із кількістю примірників. */
     private static void printAllBooks() {
-        if (BOOKS.isEmpty()) {
-            System.out.println("Список книг порожній.");
+        if (LIBRARY.isEmpty()) {
+            System.out.println("Бібліотека порожня.");
             return;
         }
-        System.out.println("\nСписок книг:");
-        for (int i = 0; i < BOOKS.size(); i++) {
-            Book book = BOOKS.get(i);
-            System.out.println((i + 1) + ". " + book);
+        List<Book> books = LIBRARY.getBooks();
+        System.out.println("\nКниги у бібліотеці \"" + LIBRARY.getName() + "\":");
+        for (int i = 0; i < books.size(); i++) {
+            System.out.println((i + 1) + ". [Кількість: " + LIBRARY.getQuantity(i) + "] " + books.get(i));
         }
     }
 
