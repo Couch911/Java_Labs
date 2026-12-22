@@ -4,20 +4,34 @@ import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Scanner;
 
-/** Драйвер програми для роботи з бібліотекою книг, файлами JSON та пошуком. */
+/** Драйвер програми для роботи з бібліотекою книг, файлами JSON, пошуком та БД через JDBC. */
 public class Main {
 
     private static final Scanner SCANNER = new Scanner(System.in);
     private static final Library LIBRARY = new Library("Центральна бібліотека", "м. Суми, вул. Соборна, 1");
     private static final String DATA_FILE = "input.json";
+    private static DatabaseManager databaseManager;
 
     /** Допоміжний запис для спільних базових полів книги. */
     private record BaseBookData(String title, String author, int price, int year,
                                 String country, int pages, Genre genre) {
     }
 
-    /** Запускає програму, виводить шапку, завантажує дані у бібліотеку та обробляє меню. */
+    /** Запускає програму, зчитує шлях до конфігу БД з args, завантажує дані та обробляє меню. */
     public static void main(String[] args) {
+        if (args.length == 0 || args[0].isBlank()) {
+            System.out.println("Помилка: передайте шлях до конфігураційного файлу БД через аргументи командного рядка.");
+            System.out.println("Приклад: java Main db.properties");
+            return;
+        }
+
+        try {
+            databaseManager = new DatabaseManager(args[0]);
+        } catch (IllegalArgumentException e) {
+            System.out.println("Помилка конфігурації БД: " + e.getMessage());
+            return;
+        }
+
         printHeader();
         BookJsonStorage.loadLibraryFromJson(LIBRARY, DATA_FILE);
 
@@ -46,7 +60,7 @@ public class Main {
 
     /** Виводить інформаційну шапку програми. */
     private static void printHeader() {
-        System.out.println("Практична робота №11");
+        System.out.println("Практична робота №12");
         System.out.println("Виконав: Бондаренко К.О., група ІН-41/1");
         System.out.println(LIBRARY.getName() + " (" + LIBRARY.getAddress() + ")");
     }
@@ -190,7 +204,7 @@ public class Main {
         return new BaseBookData(title, author, price, year, country, pages, genre);
     }
 
-    /** Створює базову книгу та додає її до бібліотеки. */
+    /** Створює базову книгу, додає її до бібліотеки та зберігає в БД. */
     private static void createBook() {
         System.out.println("\nВведіть дані для базової книги:");
         BaseBookData base = readBaseBookData();
@@ -200,6 +214,7 @@ public class Main {
             Book book = new Book(base.title(), base.author(), base.price(), base.year(),
                     base.country(), base.pages(), base.genre());
             LIBRARY.addNewBook(book, quantity);
+            databaseManager.insertBook(book, quantity);
             System.out.println("Книгу додано до бібліотеки (кількість: " + LIBRARY.getQuantity(book) + "): " + book);
         } catch (IllegalArgumentException e) {
             System.out.println("Помилка: " + e.getMessage());
@@ -207,7 +222,7 @@ public class Main {
         }
     }
 
-    /** Створює електронну книгу та додає її до бібліотеки. */
+    /** Створює електронну книгу, додає її до бібліотеки та зберігає в БД. */
     private static void createEBook() {
         System.out.println("\nВведіть дані для електронної книги:");
         BaseBookData base = readBaseBookData();
@@ -219,6 +234,7 @@ public class Main {
             Book eBook = new EBook(base.title(), base.author(), base.price(), base.year(),
                     base.country(), base.pages(), base.genre(), fileFormat, fileSizeMb);
             LIBRARY.addNewBook(eBook, quantity);
+            databaseManager.insertBook(eBook, quantity);
             System.out.println("Електронну книгу додано (кількість: " + LIBRARY.getQuantity(eBook) + "): " + eBook);
         } catch (IllegalArgumentException e) {
             System.out.println("Помилка: " + e.getMessage());
@@ -226,7 +242,7 @@ public class Main {
         }
     }
 
-    /** Створює паперову книгу та додає її до бібліотеки. */
+    /** Створює паперову книгу, додає її до бібліотеки та зберігає в БД. */
     private static void createPaperBook() {
         System.out.println("\nВведіть дані для паперової книги:");
         BaseBookData base = readBaseBookData();
@@ -238,6 +254,7 @@ public class Main {
             Book paperBook = new PaperBook(base.title(), base.author(), base.price(), base.year(),
                     base.country(), base.pages(), base.genre(), coverType, weightGrams);
             LIBRARY.addNewBook(paperBook, quantity);
+            databaseManager.insertBook(paperBook, quantity);
             System.out.println("Паперову книгу додано (кількість: " + LIBRARY.getQuantity(paperBook) + "): " + paperBook);
         } catch (IllegalArgumentException e) {
             System.out.println("Помилка: " + e.getMessage());
@@ -245,7 +262,7 @@ public class Main {
         }
     }
 
-    /** Створює аудіокнигу та додає її до бібліотеки. */
+    /** Створює аудіокнигу, додає її до бібліотеки та зберігає в БД. */
     private static void createAudioBook() {
         System.out.println("\nВведіть дані для аудіокниги:");
         BaseBookData base = readBaseBookData();
@@ -257,6 +274,7 @@ public class Main {
             Book audioBook = new AudioBook(base.title(), base.author(), base.price(), base.year(),
                     base.country(), base.pages(), base.genre(), narrator, durationMinutes);
             LIBRARY.addNewBook(audioBook, quantity);
+            databaseManager.insertBook(audioBook, quantity);
             System.out.println("Аудіокнигу додано (кількість: " + LIBRARY.getQuantity(audioBook) + "): " + audioBook);
         } catch (IllegalArgumentException e) {
             System.out.println("Помилка: " + e.getMessage());
@@ -264,7 +282,7 @@ public class Main {
         }
     }
 
-    /** Створює інтерактивну книгу та додає її до бібліотеки. */
+    /** Створює інтерактивну книгу, додає її до бібліотеки та зберігає в БД. */
     private static void createInteractiveBook() {
         System.out.println("\nВведіть дані для інтерактивної книги:");
         BaseBookData base = readBaseBookData();
@@ -276,6 +294,7 @@ public class Main {
             Book interactiveBook = new InteractiveBook(base.title(), base.author(), base.price(), base.year(),
                     base.country(), base.pages(), base.genre(), platform, interactiveElements);
             LIBRARY.addNewBook(interactiveBook, quantity);
+            databaseManager.insertBook(interactiveBook, quantity);
             System.out.println("Інтерактивну книгу додано (кількість: " + LIBRARY.getQuantity(interactiveBook) + "): " + interactiveBook);
         } catch (IllegalArgumentException e) {
             System.out.println("Помилка: " + e.getMessage());
