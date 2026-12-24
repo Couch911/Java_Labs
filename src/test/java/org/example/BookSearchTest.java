@@ -11,7 +11,7 @@ class BookSearchTest {
 
     private List<Book> createSampleBooks() {
         List<Book> books = new ArrayList<>();
-        books.add(new Book("Кобзар", "Тарас Шевченко", 350, 1840, "Україна", 720, Genre.POETRY));
+        books.add(new PaperBook("Кобзар", "Тарас Шевченко", 350, 1840, "Україна", 720, Genre.POETRY, "Тверда", 650));
         books.add(new EBook("Дюна", "Френк Герберт", 280, 1965, "США", 896, Genre.FANTASY, "epub", 5.4));
         books.add(new PaperBook("1984", "Джордж Орвелл", 420, 1949, "Велика Британія", 328, Genre.FICTION, "Тверда", 480));
         books.add(new AudioBook("Відьмак", "Анджей Сапковський", 390, 1993, "Польща", 320, Genre.FANTASY, "Петро Іванов", 640));
