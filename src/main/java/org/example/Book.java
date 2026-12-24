@@ -3,8 +3,8 @@ package org.example;
 import java.time.Year;
 import java.util.Objects;
 
-/** Клас, що описує книгу з валідацією полів. */
-public class Book {
+/** Абстрактний базовий клас, що описує книгу з валідацією полів та підтримкою сортування. */
+public abstract class Book implements Comparable<Book> {
 
     private String title;
     private String author;
@@ -130,6 +130,23 @@ public class Book {
             throw new IllegalArgumentException(fieldName + " не може бути порожнім значенням");
         }
         return value.trim();
+    }
+
+    /** Порівнює книги за назвою, а при збігу — за автором і роком видання. */
+    @Override
+    public int compareTo(Book other) {
+        if (other == null) {
+            throw new NullPointerException("Неможливо порівняти книгу з null");
+        }
+        int titleComparison = this.title.compareToIgnoreCase(other.title);
+        if (titleComparison != 0) {
+            return titleComparison;
+        }
+        int authorComparison = this.author.compareToIgnoreCase(other.author);
+        if (authorComparison != 0) {
+            return authorComparison;
+        }
+        return Integer.compare(this.year, other.year);
     }
 
     /** Повертає текстове представлення книги. */
