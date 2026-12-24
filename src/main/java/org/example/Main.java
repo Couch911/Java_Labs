@@ -1,10 +1,12 @@
 package org.example;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Scanner;
 
-/** Драйвер програми для роботи з бібліотекою книг, файлами JSON та пошуком. */
+/** Драйвер програми для роботи з бібліотекою книг, файлами JSON, пошуком та сортуванням. */
 public class Main {
 
     private static final Scanner SCANNER = new Scanner(System.in);
@@ -31,7 +33,8 @@ public class Main {
                     case "1" -> searchObjectMenu();
                     case "2" -> createObjectMenu();
                     case "3" -> printAllBooks();
-                    case "4" -> working = false;
+                    case "4" -> printSortedBooks();
+                    case "0" -> working = false;
                     default -> System.out.println("Виберіть вірний пункт меню.");
                 }
             }
@@ -46,7 +49,7 @@ public class Main {
 
     /** Виводить інформаційну шапку програми. */
     private static void printHeader() {
-        System.out.println("Практична робота №11");
+        System.out.println("Практична робота №13");
         System.out.println("Виконав: Бондаренко К.О., група ІН-41/1");
         System.out.println(LIBRARY.getName() + " (" + LIBRARY.getAddress() + ")");
     }
@@ -56,7 +59,8 @@ public class Main {
         System.out.println("\n1. Пошук об'єкта");
         System.out.println("2. Створити новий об'єкт");
         System.out.println("3. Вивести інформацію про всі об'єкти");
-        System.out.println("4. Завершити роботу програми");
+        System.out.println("4. Вивести відсортовану інформацію про всі книги");
+        System.out.println("0. Завершити роботу програми");
     }
 
     /** Відображає підменю пошуку об'єктів у бібліотеці за різними критеріями. */
@@ -159,20 +163,18 @@ public class Main {
     /** Відображає підменю вибору типу об'єкта з можливістю повернення. */
     private static void createObjectMenu() {
         System.out.println("\nОберіть тип об'єкта:");
-        System.out.println("1. Базова книга Book");
-        System.out.println("2. Електронна книга EBook");
-        System.out.println("3. Паперова книга PaperBook");
-        System.out.println("4. Аудіокнига AudioBook");
-        System.out.println("5. Інтерактивна книга InteractiveBook");
+        System.out.println("1. Електронна книга EBook");
+        System.out.println("2. Паперова книга PaperBook");
+        System.out.println("3. Аудіокнига AudioBook");
+        System.out.println("4. Інтерактивна книга InteractiveBook");
         System.out.println("0. Повернутися до головного меню");
 
         String choice = readLine("Вибрано: ");
         switch (choice) {
-            case "1" -> createBook();
-            case "2" -> createEBook();
-            case "3" -> createPaperBook();
-            case "4" -> createAudioBook();
-            case "5" -> createInteractiveBook();
+            case "1" -> createEBook();
+            case "2" -> createPaperBook();
+            case "3" -> createAudioBook();
+            case "4" -> createInteractiveBook();
             case "0" -> System.out.println("Повернення до головного меню.");
             default -> System.out.println("Виберіть вірний пункт меню.");
         }
@@ -188,23 +190,6 @@ public class Main {
         int pages = readInt("Сторінки: ");
         Genre genre = readGenre();
         return new BaseBookData(title, author, price, year, country, pages, genre);
-    }
-
-    /** Створює базову книгу та додає її до бібліотеки. */
-    private static void createBook() {
-        System.out.println("\nВведіть дані для базової книги:");
-        BaseBookData base = readBaseBookData();
-        int quantity = readInt("Кількість примірників: ");
-
-        try {
-            Book book = new Book(base.title(), base.author(), base.price(), base.year(),
-                    base.country(), base.pages(), base.genre());
-            LIBRARY.addNewBook(book, quantity);
-            System.out.println("Книгу додано до бібліотеки (кількість: " + LIBRARY.getQuantity(book) + "): " + book);
-        } catch (IllegalArgumentException e) {
-            System.out.println("Помилка: " + e.getMessage());
-            System.out.println("Книгу не створено.");
-        }
     }
 
     /** Створює електронну книгу та додає її до бібліотеки. */
@@ -321,6 +306,21 @@ public class Main {
         System.out.println("\nКниги у бібліотеці \"" + LIBRARY.getName() + "\":");
         for (int i = 0; i < books.size(); i++) {
             System.out.println((i + 1) + ". [Кількість: " + LIBRARY.getQuantity(i) + "] " + books.get(i));
+        }
+    }
+
+    /** Сортує всі книги бібліотеки за допомогою Comparable та виводить у консоль. */
+    private static void printSortedBooks() {
+        if (LIBRARY.isEmpty()) {
+            System.out.println("Бібліотека порожня.");
+            return;
+        }
+        List<Book> sortedBooks = new ArrayList<>(LIBRARY.getBooks());
+        Collections.sort(sortedBooks);
+        System.out.println("\nВідсортовані книги у бібліотеці \"" + LIBRARY.getName() + "\":");
+        for (int i = 0; i < sortedBooks.size(); i++) {
+            Book book = sortedBooks.get(i);
+            System.out.println((i + 1) + ". [Кількість: " + LIBRARY.getQuantity(book) + "] " + book);
         }
     }
 
