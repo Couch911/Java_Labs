@@ -166,7 +166,7 @@ public class BookJsonStorage {
 
         switch (type) {
             case "Book":
-                return new Book(title, author, price, year, country, pages, genre);
+                throw new IllegalArgumentException("абстрактний клас Book не можна створити напряму");
             case "EBook":
                 String fileFormat = getRequiredString(obj, "fileFormat");
                 double fileSizeMb = getRequiredDouble(obj, "fileSizeMb");
