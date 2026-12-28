@@ -1,0 +1,41 @@
+[
+  {
+    "type": "EBook",
+    "fileFormat": "PDF",
+    "fileSizeMb": 12.0,
+    "title": "Book",
+    "author": "Author1",
+    "price": 399,
+    "year": 1999,
+    "country": "Ukraine",
+    "pages": 299,
+    "genre": "DETECTIVE",
+    "quantity": 500
+  },
+  {
+    "type": "PaperBook",
+    "coverType": "Paper",
+    "weightGrams": 680,
+    "title": "Ancient",
+    "author": "Author2",
+    "price": 199,
+    "year": 2012,
+    "country": "Germany",
+    "pages": 144,
+    "genre": "FANTASY",
+    "quantity": 50
+  },
+  {
+    "type": "AudioBook",
+    "narrator": "Nebel",
+    "durationMinutes": 230,
+    "title": "Story",
+    "author": "Author3",
+    "price": 231,
+    "year": 2017,
+    "country": "Spain",
+    "pages": 8,
+    "genre": "HISTORY",
+    "quantity": 1000
+  }
+]
