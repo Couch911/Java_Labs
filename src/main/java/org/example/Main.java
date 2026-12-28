@@ -2,6 +2,7 @@ package org.example;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Scanner;
@@ -33,7 +34,7 @@ public class Main {
                     case "1" -> searchObjectMenu();
                     case "2" -> createObjectMenu();
                     case "3" -> printAllBooks();
-                    case "4" -> printSortedBooks();
+                    case "4" -> sortBooksMenu();
                     case "0" -> working = false;
                     default -> System.out.println("Виберіть вірний пункт меню.");
                 }
@@ -49,7 +50,7 @@ public class Main {
 
     /** Виводить інформаційну шапку програми. */
     private static void printHeader() {
-        System.out.println("Практична робота №13");
+        System.out.println("Практична робота №14");
         System.out.println("Виконав: Бондаренко К.О., група ІН-41/1");
         System.out.println(LIBRARY.getName() + " (" + LIBRARY.getAddress() + ")");
     }
@@ -309,15 +310,102 @@ public class Main {
         }
     }
 
-    /** Сортує всі книги бібліотеки за допомогою Comparable та виводить у консоль. */
-    private static void printSortedBooks() {
+    /** Відображає підменю вибору критерію сортування книг. */
+    private static void sortBooksMenu() {
         if (LIBRARY.isEmpty()) {
             System.out.println("Бібліотека порожня.");
             return;
         }
-        List<Book> sortedBooks = new ArrayList<>(LIBRARY.getBooks());
-        Collections.sort(sortedBooks);
-        System.out.println("\nВідсортовані книги у бібліотеці \"" + LIBRARY.getName() + "\":");
+
+        boolean inSortMenu = true;
+        while (inSortMenu) {
+            System.out.println("\nОберіть критерій сортування:");
+            System.out.println("1. Сортувати за ціною");
+            System.out.println("2. Сортувати за роком видання");
+            System.out.println("3. Сортувати за кількістю сторінок");
+            System.out.println("4. Сортувати за автором");
+            System.out.println("0. Повернутися в головне меню");
+
+            String choice = readLine("Вибрано: ");
+            switch (choice) {
+                case "1":
+                    printSortedResult(sortByPrice(LIBRARY.getBooks()), "за ціною");
+                    break;
+                case "2":
+                    printSortedResult(sortByYear(LIBRARY.getBooks()), "за роком видання");
+                    break;
+                case "3":
+                    printSortedResult(sortByPages(LIBRARY.getBooks()), "за кількістю сторінок");
+                    break;
+                case "4":
+                    printSortedResult(sortByAuthor(LIBRARY.getBooks()), "за автором");
+                    break;
+                case "0":
+                    System.out.println("Повернення до головного меню.");
+                    inSortMenu = false;
+                    break;
+                default:
+                    System.out.println("Виберіть вірний пункт меню.");
+                    break;
+            }
+        }
+    }
+
+    /** Сортує копію списку книг за ціною за допомогою анонімного Comparator. */
+    public static List<Book> sortByPrice(List<Book> books) {
+        List<Book> sorted = new ArrayList<>(books);
+        Comparator<Book> cmp = new Comparator<Book>() {
+            @Override
+            public int compare(Book o1, Book o2) {
+                return Integer.compare(o1.getPrice(), o2.getPrice());
+            }
+        };
+        Collections.sort(sorted, cmp);
+        return sorted;
+    }
+
+    /** Сортує копію списку книг за роком видання за допомогою анонімного Comparator. */
+    public static List<Book> sortByYear(List<Book> books) {
+        List<Book> sorted = new ArrayList<>(books);
+        Comparator<Book> cmp = new Comparator<Book>() {
+            @Override
+            public int compare(Book o1, Book o2) {
+                return Integer.compare(o1.getYear(), o2.getYear());
+            }
+        };
+        Collections.sort(sorted, cmp);
+        return sorted;
+    }
+
+    /** Сортує копію списку книг за кількістю сторінок за допомогою анонімного Comparator. */
+    public static List<Book> sortByPages(List<Book> books) {
+        List<Book> sorted = new ArrayList<>(books);
+        Comparator<Book> cmp = new Comparator<Book>() {
+            @Override
+            public int compare(Book o1, Book o2) {
+                return Integer.compare(o1.getPages(), o2.getPages());
+            }
+        };
+        Collections.sort(sorted, cmp);
+        return sorted;
+    }
+
+    /** Сортує копію списку книг за автором за допомогою анонімного Comparator. */
+    public static List<Book> sortByAuthor(List<Book> books) {
+        List<Book> sorted = new ArrayList<>(books);
+        Comparator<Book> cmp = new Comparator<Book>() {
+            @Override
+            public int compare(Book o1, Book o2) {
+                return o1.getAuthor().compareToIgnoreCase(o2.getAuthor());
+            }
+        };
+        Collections.sort(sorted, cmp);
+        return sorted;
+    }
+
+    /** Виводить відсортований список книг разом із кількістю примірників. */
+    private static void printSortedResult(List<Book> sortedBooks, String criteriaLabel) {
+        System.out.println("\nВідсортовані книги (" + criteriaLabel + "):");
         for (int i = 0; i < sortedBooks.size(); i++) {
             Book book = sortedBooks.get(i);
             System.out.println((i + 1) + ". [Кількість: " + LIBRARY.getQuantity(book) + "] " + book);
