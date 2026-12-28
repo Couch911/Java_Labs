@@ -11,13 +11,9 @@ import java.util.Scanner;
 public class Main {
 
     private static final Scanner SCANNER = new Scanner(System.in);
+    private static final ConsoleInput INPUT = new ConsoleInput(SCANNER);
     private static final Library LIBRARY = new Library("Центральна бібліотека", "м. Суми, вул. Соборна, 1");
     private static final String DATA_FILE = "input.json";
-
-    /** Допоміжний запис для спільних базових полів книги. */
-    private record BaseBookData(String title, String author, int price, int year,
-                                String country, int pages, Genre genre) {
-    }
 
     /** Запускає програму, виводить шапку, завантажує дані у бібліотеку та обробляє меню. */
     public static void main(String[] args) {
@@ -28,7 +24,7 @@ public class Main {
             boolean working = true;
             while (working) {
                 printMenu();
-                String choice = readLine("Вибрано: ");
+                String choice = INPUT.readLine("Вибрано: ");
 
                 switch (choice) {
                     case "1" -> searchObjectMenu();
@@ -50,7 +46,7 @@ public class Main {
 
     /** Виводить інформаційну шапку програми. */
     private static void printHeader() {
-        System.out.println("Практична робота №14");
+        System.out.println("Практична робота №15");
         System.out.println("Виконав: Бондаренко К.О., група ІН-41/1");
         System.out.println(LIBRARY.getName() + " (" + LIBRARY.getAddress() + ")");
     }
@@ -80,22 +76,13 @@ public class Main {
             System.out.println("4. Пошук за максимальною ціною");
             System.out.println("0. Повернутися до головного меню");
 
-            String choice = readLine("Вибрано: ");
+            String choice = INPUT.readLine("Вибрано: ");
             switch (choice) {
-                case "1" -> {
-                    String query = readNonEmptyLine("Введіть назву або частину назви: ");
-                    printSearchResults(LIBRARY.findByTitle(query));
-                }
-                case "2" -> {
-                    String query = readNonEmptyLine("Введіть автора або частину імені: ");
-                    printSearchResults(LIBRARY.findByAuthor(query));
-                }
-                case "3" -> {
-                    Genre genre = readGenre();
-                    printSearchResults(LIBRARY.findByGenre(genre));
-                }
+                case "1" -> printSearchResults(LIBRARY.findByTitle(INPUT.readNonEmptyLine("Введіть назву або частину назви: ")));
+                case "2" -> printSearchResults(LIBRARY.findByAuthor(INPUT.readNonEmptyLine("Введіть автора або частину імені: ")));
+                case "3" -> printSearchResults(LIBRARY.findByGenre(INPUT.readGenre()));
                 case "4" -> {
-                    int maxPrice = readInt("Введіть максимальну ціну: ");
+                    int maxPrice = INPUT.readInt("Введіть максимальну ціну: ");
                     if (maxPrice <= 0) {
                         System.out.println("Ціна має бути більшою за 0.");
                     } else {
@@ -156,8 +143,7 @@ public class Main {
         System.out.println("\nЗнайдено об'єктів: " + results.size());
         for (int i = 0; i < results.size(); i++) {
             Book book = results.get(i);
-            int quantity = LIBRARY.getQuantity(book);
-            System.out.println((i + 1) + ". [Кількість: " + quantity + "] " + book);
+            System.out.println((i + 1) + ". [Кількість: " + LIBRARY.getQuantity(book) + "] " + book);
         }
     }
 
@@ -170,7 +156,7 @@ public class Main {
         System.out.println("4. Інтерактивна книга InteractiveBook");
         System.out.println("0. Повернутися до головного меню");
 
-        String choice = readLine("Вибрано: ");
+        String choice = INPUT.readLine("Вибрано: ");
         switch (choice) {
             case "1" -> createEBook();
             case "2" -> createPaperBook();
@@ -181,25 +167,13 @@ public class Main {
         }
     }
 
-    /** Зчитує спільні базові поля для будь-якого типу книги. */
-    private static BaseBookData readBaseBookData() {
-        String title = readNonEmptyLine("Назва: ");
-        String author = readNonEmptyLine("Автор: ");
-        int price = readInt("Ціна: ");
-        int year = readInt("Рік видання: ");
-        String country = readNonEmptyLine("Країна видання: ");
-        int pages = readInt("Сторінки: ");
-        Genre genre = readGenre();
-        return new BaseBookData(title, author, price, year, country, pages, genre);
-    }
-
     /** Створює електронну книгу та додає її до бібліотеки. */
     private static void createEBook() {
         System.out.println("\nВведіть дані для електронної книги:");
-        BaseBookData base = readBaseBookData();
-        String fileFormat = readNonEmptyLine("Формат файлу: ");
-        double fileSizeMb = readDouble("Розмір файлу МБ: ");
-        int quantity = readInt("Кількість примірників: ");
+        ConsoleInput.BaseBookData base = INPUT.readBaseBookData();
+        String fileFormat = INPUT.readNonEmptyLine("Формат файлу: ");
+        double fileSizeMb = INPUT.readDouble("Розмір файлу МБ: ");
+        int quantity = INPUT.readInt("Кількість примірників: ");
 
         try {
             Book eBook = new EBook(base.title(), base.author(), base.price(), base.year(),
@@ -215,10 +189,10 @@ public class Main {
     /** Створює паперову книгу та додає її до бібліотеки. */
     private static void createPaperBook() {
         System.out.println("\nВведіть дані для паперової книги:");
-        BaseBookData base = readBaseBookData();
-        String coverType = readNonEmptyLine("Тип обкладинки: ");
-        int weightGrams = readInt("Вага книги г: ");
-        int quantity = readInt("Кількість примірників: ");
+        ConsoleInput.BaseBookData base = INPUT.readBaseBookData();
+        String coverType = INPUT.readNonEmptyLine("Тип обкладинки: ");
+        int weightGrams = INPUT.readInt("Вага книги г: ");
+        int quantity = INPUT.readInt("Кількість примірників: ");
 
         try {
             Book paperBook = new PaperBook(base.title(), base.author(), base.price(), base.year(),
@@ -234,10 +208,10 @@ public class Main {
     /** Створює аудіокнигу та додає її до бібліотеки. */
     private static void createAudioBook() {
         System.out.println("\nВведіть дані для аудіокниги:");
-        BaseBookData base = readBaseBookData();
-        String narrator = readNonEmptyLine("Диктор: ");
-        int durationMinutes = readInt("Тривалість (хв): ");
-        int quantity = readInt("Кількість примірників: ");
+        ConsoleInput.BaseBookData base = INPUT.readBaseBookData();
+        String narrator = INPUT.readNonEmptyLine("Диктор: ");
+        int durationMinutes = INPUT.readInt("Тривалість (хв): ");
+        int quantity = INPUT.readInt("Кількість примірників: ");
 
         try {
             Book audioBook = new AudioBook(base.title(), base.author(), base.price(), base.year(),
@@ -253,10 +227,10 @@ public class Main {
     /** Створює інтерактивну книгу та додає її до бібліотеки. */
     private static void createInteractiveBook() {
         System.out.println("\nВведіть дані для інтерактивної книги:");
-        BaseBookData base = readBaseBookData();
-        String platform = readNonEmptyLine("Платформа книги: ");
-        int interactiveElements = readInt("Кількість інтерактивних елементів: ");
-        int quantity = readInt("Кількість примірників: ");
+        ConsoleInput.BaseBookData base = INPUT.readBaseBookData();
+        String platform = INPUT.readNonEmptyLine("Платформа книги: ");
+        int interactiveElements = INPUT.readInt("Кількість інтерактивних елементів: ");
+        int quantity = INPUT.readInt("Кількість примірників: ");
 
         try {
             Book interactiveBook = new InteractiveBook(base.title(), base.author(), base.price(), base.year(),
@@ -266,34 +240,6 @@ public class Main {
         } catch (IllegalArgumentException e) {
             System.out.println("Помилка: " + e.getMessage());
             System.out.println("Інтерактивну книгу не створено.");
-        }
-    }
-
-    /** Виводить список жанрів та повертає обраний елемент Genre. */
-    private static Genre readGenre() {
-        Genre[] genres = Genre.values();
-        System.out.println("Доступні жанри:");
-        for (int i = 0; i < genres.length; i++) {
-            System.out.println("  " + (i + 1) + ". " + genres[i].getDisplayName());
-        }
-
-        while (true) {
-            String input = readNonEmptyLine("Жанр (номер або назва): ");
-            try {
-                int index = Integer.parseInt(input);
-                if (index >= 1 && index <= genres.length) {
-                    return genres[index - 1];
-                }
-            } catch (NumberFormatException ignored) {
-            }
-
-            for (Genre candidate : genres) {
-                if (candidate.getDisplayName().equalsIgnoreCase(input)
-                        || candidate.name().equalsIgnoreCase(input)) {
-                    return candidate;
-                }
-            }
-            System.out.println("Невідомий жанр. Введіть номер від 1 до " + genres.length + " або назву.");
         }
     }
 
@@ -326,79 +272,49 @@ public class Main {
             System.out.println("4. Сортувати за автором");
             System.out.println("0. Повернутися в головне меню");
 
-            String choice = readLine("Вибрано: ");
+            String choice = INPUT.readLine("Вибрано: ");
             switch (choice) {
-                case "1":
-                    printSortedResult(sortByPrice(LIBRARY.getBooks()), "за ціною");
-                    break;
-                case "2":
-                    printSortedResult(sortByYear(LIBRARY.getBooks()), "за роком видання");
-                    break;
-                case "3":
-                    printSortedResult(sortByPages(LIBRARY.getBooks()), "за кількістю сторінок");
-                    break;
-                case "4":
-                    printSortedResult(sortByAuthor(LIBRARY.getBooks()), "за автором");
-                    break;
-                case "0":
+                case "1" -> printSortedResult(sortByPrice(LIBRARY.getBooks()), "за ціною");
+                case "2" -> printSortedResult(sortByYear(LIBRARY.getBooks()), "за роком видання");
+                case "3" -> printSortedResult(sortByPages(LIBRARY.getBooks()), "за кількістю сторінок");
+                case "4" -> printSortedResult(sortByAuthor(LIBRARY.getBooks()), "за автором");
+                case "0" -> {
                     System.out.println("Повернення до головного меню.");
                     inSortMenu = false;
-                    break;
-                default:
-                    System.out.println("Виберіть вірний пункт меню.");
-                    break;
+                }
+                default -> System.out.println("Виберіть вірний пункт меню.");
             }
         }
     }
 
-    /** Сортує копію списку книг за ціною за допомогою анонімного Comparator. */
+    /** Сортує копію списку книг за ціною за допомогою лямбда-виразу. */
     public static List<Book> sortByPrice(List<Book> books) {
         List<Book> sorted = new ArrayList<>(books);
-        Comparator<Book> cmp = new Comparator<Book>() {
-            @Override
-            public int compare(Book o1, Book o2) {
-                return Integer.compare(o1.getPrice(), o2.getPrice());
-            }
-        };
+        Comparator<Book> cmp = (o1, o2) -> Integer.compare(o1.getPrice(), o2.getPrice());
         Collections.sort(sorted, cmp);
         return sorted;
     }
 
-    /** Сортує копію списку книг за роком видання за допомогою анонімного Comparator. */
+    /** Сортує копію списку книг за роком видання за допомогою лямбда-виразу. */
     public static List<Book> sortByYear(List<Book> books) {
         List<Book> sorted = new ArrayList<>(books);
-        Comparator<Book> cmp = new Comparator<Book>() {
-            @Override
-            public int compare(Book o1, Book o2) {
-                return Integer.compare(o1.getYear(), o2.getYear());
-            }
-        };
+        Comparator<Book> cmp = (o1, o2) -> Integer.compare(o1.getYear(), o2.getYear());
         Collections.sort(sorted, cmp);
         return sorted;
     }
 
-    /** Сортує копію списку книг за кількістю сторінок за допомогою анонімного Comparator. */
+    /** Сортує копію списку книг за кількістю сторінок за допомогою лямбда-виразу. */
     public static List<Book> sortByPages(List<Book> books) {
         List<Book> sorted = new ArrayList<>(books);
-        Comparator<Book> cmp = new Comparator<Book>() {
-            @Override
-            public int compare(Book o1, Book o2) {
-                return Integer.compare(o1.getPages(), o2.getPages());
-            }
-        };
+        Comparator<Book> cmp = (o1, o2) -> Integer.compare(o1.getPages(), o2.getPages());
         Collections.sort(sorted, cmp);
         return sorted;
     }
 
-    /** Сортує копію списку книг за автором за допомогою анонімного Comparator. */
+    /** Сортує копію списку книг за автором за допомогою лямбда-виразу. */
     public static List<Book> sortByAuthor(List<Book> books) {
         List<Book> sorted = new ArrayList<>(books);
-        Comparator<Book> cmp = new Comparator<Book>() {
-            @Override
-            public int compare(Book o1, Book o2) {
-                return o1.getAuthor().compareToIgnoreCase(o2.getAuthor());
-            }
-        };
+        Comparator<Book> cmp = (o1, o2) -> o1.getAuthor().compareToIgnoreCase(o2.getAuthor());
         Collections.sort(sorted, cmp);
         return sorted;
     }
@@ -409,55 +325,6 @@ public class Main {
         for (int i = 0; i < sortedBooks.size(); i++) {
             Book book = sortedBooks.get(i);
             System.out.println((i + 1) + ". [Кількість: " + LIBRARY.getQuantity(book) + "] " + book);
-        }
-    }
-
-    /** Зчитує рядок з клавіатури без крайніх пробілів. */
-    private static String readLine(String prompt) {
-        System.out.print(prompt);
-        return SCANNER.nextLine().trim();
-    }
-
-    /** Зчитує непорожній рядок з клавіатури. */
-    private static String readNonEmptyLine(String prompt) {
-        while (true) {
-            String line = readLine(prompt);
-            if (!line.isEmpty()) {
-                return line;
-            }
-            System.out.println("Значення повинно бути заповненим.");
-        }
-    }
-
-    /** Зчитує ціле число з обробкою некоректного введення. */
-    private static int readInt(String prompt) {
-        while (true) {
-            String line = readLine(prompt);
-            if (line.isEmpty()) {
-                System.out.println("Значення не може бути порожнім.");
-                continue;
-            }
-            try {
-                return Integer.parseInt(line);
-            } catch (NumberFormatException e) {
-                System.out.println("Введіть ціле число.");
-            }
-        }
-    }
-
-    /** Зчитує дробове число з обробкою некоректного введення. */
-    private static double readDouble(String prompt) {
-        while (true) {
-            String line = readLine(prompt).replace(',', '.');
-            if (line.isEmpty()) {
-                System.out.println("Значення не може бути порожнім.");
-                continue;
-            }
-            try {
-                return Double.parseDouble(line);
-            } catch (NumberFormatException e) {
-                System.out.println("Введіть число, наприклад 5");
-            }
         }
     }
 }
