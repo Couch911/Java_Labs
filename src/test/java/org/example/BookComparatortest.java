@@ -52,4 +52,21 @@ class BookComparatorTest {
         assertEquals("Артур Конан Дойл", sorted.get(1).getAuthor());
         assertEquals("Френк Герберт", sorted.get(2).getAuthor());
     }
+
+    @Test
+    void testSortEmptySingleAndEqualValues() {
+        assertTrue(Main.sortByPrice(new ArrayList<>()).isEmpty());
+
+        List<Book> single = new ArrayList<>();
+        single.add(new EBook("Дюна", "Френк Герберт", 280, 1965, "США", 896, Genre.FANTASY, "EPUB", 5.4));
+        assertEquals(1, Main.sortByYear(single).size());
+
+        List<Book> equalPrices = new ArrayList<>();
+        equalPrices.add(new PaperBook("Кобзар", "Тарас Шевченко", 350, 1840, "Україна", 720, Genre.POETRY, "Тверда", 650));
+        equalPrices.add(new EBook("Захар Беркут", "Іван Франко", 350, 1883, "Україна", 256, Genre.HISTORY, "PDF", 3.2));
+        List<Book> sorted = Main.sortByPrice(equalPrices);
+
+        assertEquals(350, sorted.get(0).getPrice());
+        assertEquals(350, sorted.get(1).getPrice());
+    }
 }
