@@ -6,8 +6,9 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Scanner;
+import java.util.UUID;
 
-/** Драйвер програми для роботи з бібліотекою книг, файлами JSON, пошуком та сортуванням. */
+/** Драйвер програми для роботи з бібліотекою книг, файлами JSON, пошуком за UUID та сортуванням. */
 public class Main {
 
     private static final Scanner SCANNER = new Scanner(System.in);
@@ -46,7 +47,7 @@ public class Main {
 
     /** Виводить інформаційну шапку програми. */
     private static void printHeader() {
-        System.out.println("Практична робота №15");
+        System.out.println("Практична робота №16");
         System.out.println("Виконав: Бондаренко К.О., група ІН-41/1");
         System.out.println(LIBRARY.getName() + " (" + LIBRARY.getAddress() + ")");
     }
@@ -74,6 +75,7 @@ public class Main {
             System.out.println("2. Пошук за автором");
             System.out.println("3. Пошук за жанром");
             System.out.println("4. Пошук за максимальною ціною");
+            System.out.println("5. Пошук за UUID");
             System.out.println("0. Повернутися до головного меню");
 
             String choice = INPUT.readLine("Вибрано: ");
@@ -89,12 +91,29 @@ public class Main {
                         printSearchResults(LIBRARY.findByMaxPrice(maxPrice));
                     }
                 }
+                case "5" -> searchByUuid();
                 case "0" -> {
                     System.out.println("Повернення до головного меню.");
                     inSearchMenu = false;
                 }
                 default -> System.out.println("Виберіть вірний пункт меню.");
             }
+        }
+    }
+
+    /** Шукає книгу в бібліотеці за введеним рядком UUID. */
+    private static void searchByUuid() {
+        String rawUuid = INPUT.readNonEmptyLine("Введіть UUID: ");
+        try {
+            UUID targetUuid = UUID.fromString(rawUuid);
+            Book found = LIBRARY.findByUuid(targetUuid);
+            if (found == null) {
+                System.out.println("Книгу з UUID " + targetUuid + " не знайдено.");
+            } else {
+                System.out.println("Знайдено: [Кількість: " + LIBRARY.getQuantity(found) + "] " + found);
+            }
+        } catch (IllegalArgumentException e) {
+            System.out.println("Некоректний формат UUID. Приклад: 550e8400-e29b-41d4-a716-446655440000");
         }
     }
 

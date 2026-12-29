@@ -53,7 +53,7 @@ public class AudioBook extends Book {
         return "AudioBook{title='" + getTitle() + "', author='" + getAuthor() + "', price=" + getPrice()
                 + ", year=" + getYear() + ", country='" + getCountry() + "', pages=" + getPages()
                 + ", genre='" + getGenre() + "', narrator='" + narrator
-                + "', durationMinutes=" + durationMinutes + "}";
+                + "', durationMinutes=" + durationMinutes + ", uuid=" + getUuid() + "}";
     }
 
     /** Порівнює аудіокнигу з іншим об'єктом за всіма полями. */

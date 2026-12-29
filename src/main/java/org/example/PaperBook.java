@@ -53,7 +53,7 @@ public class PaperBook extends Book {
         return "PaperBook{title='" + getTitle() + "', author='" + getAuthor() + "', price=" + getPrice()
                 + ", year=" + getYear() + ", country='" + getCountry() + "', pages=" + getPages()
                 + ", genre='" + getGenre() + "', coverType='" + coverType
-                + "', weightGrams=" + weightGrams + "}";
+                + "', weightGrams=" + weightGrams + ", uuid=" + getUuid() + "}";
     }
 
     /** Порівнює паперову книгу з іншим об'єктом за всіма полями. */

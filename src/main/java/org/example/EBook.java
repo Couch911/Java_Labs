@@ -53,7 +53,7 @@ public class EBook extends Book {
         return "EBook{title='" + getTitle() + "', author='" + getAuthor() + "', price=" + getPrice()
                 + ", year=" + getYear() + ", country='" + getCountry() + "', pages=" + getPages()
                 + ", genre='" + getGenre() + "', fileFormat='" + fileFormat
-                + "', fileSizeMb=" + fileSizeMb + "}";
+                + "', fileSizeMb=" + fileSizeMb + ", uuid=" + getUuid() + "}";
     }
 
     /** Порівнює електронну книгу з іншим об'єктом за всіма полями. */
