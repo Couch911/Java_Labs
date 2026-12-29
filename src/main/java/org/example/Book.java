@@ -2,10 +2,12 @@ package org.example;
 
 import java.time.Year;
 import java.util.Objects;
+import java.util.UUID;
 
-/** Абстрактний базовий клас, що описує книгу з валідацією полів та підтримкою сортування. */
-public abstract class Book implements Comparable<Book> {
+/** Абстрактний базовий клас, що описує книгу з UUID, валідацією полів та підтримкою сортування. */
+public abstract class Book implements Comparable<Book>, Identifiable {
 
+    private UUID uuid;
     private String title;
     private String author;
     private int price;
@@ -14,9 +16,10 @@ public abstract class Book implements Comparable<Book> {
     private int pages;
     private Genre genre;
 
-    /** Створює книгу із заданими параметрами. */
+    /** Створює книгу із заданими параметрами та генерує UUID. */
     public Book(String title, String author, int price, int year,
                 String country, int pages, Genre genre) {
+        this.uuid = UUID.randomUUID();
         setTitle(title);
         setAuthor(author);
         setPrice(price);
@@ -26,11 +29,12 @@ public abstract class Book implements Comparable<Book> {
         setGenre(genre);
     }
 
-    /** Створює копію існуючої книги. */
+    /** Створює копію існуючої книги з новим UUID. */
     public Book(Book other) {
         if (other == null) {
             throw new IllegalArgumentException("Об'єкт для копіювання не може бути null");
         }
+        this.uuid = UUID.randomUUID();
         this.title = other.title;
         this.author = other.author;
         this.price = other.price;
@@ -38,6 +42,25 @@ public abstract class Book implements Comparable<Book> {
         this.country = other.country;
         this.pages = other.pages;
         this.genre = other.genre;
+    }
+
+    /** Повертає унікальний ідентифікатор книги. */
+    @Override
+    public UUID getUuid() {
+        return uuid;
+    }
+
+    /** Встановлює UUID при відновленні книги з файлу. */
+    void setUuid(UUID uuid) {
+        if (uuid == null) {
+            throw new IllegalArgumentException("UUID не може бути null");
+        }
+        this.uuid = uuid;
+    }
+
+    /** Повертає коротке представлення книги з її UUID. */
+    public String toShortString() {
+        return getClass().getSimpleName() + ": " + title + " | UUID: " + uuid;
     }
 
     /** Повертає назву книги. */
@@ -154,10 +177,10 @@ public abstract class Book implements Comparable<Book> {
     public String toString() {
         return "Book{title='" + title + "', author='" + author + "', price=" + price
                 + ", year=" + year + ", country='" + country + "', pages=" + pages
-                + ", genre='" + genre + "'}";
+                + ", genre='" + genre + "', uuid=" + uuid + "}";
     }
 
-    /** Порівнює книгу з іншим об'єктом за всіма полями. */
+    /** Порівнює книгу з іншим об'єктом за всіма полями (без UUID). */
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;

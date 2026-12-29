@@ -3,6 +3,7 @@ package org.example;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.UUID;
 
 /** Клас-контейнер, що описує бібліотеку та зберігає колекцію книг із кількістю примірників. */
 public class Library {
@@ -94,6 +95,20 @@ public class Library {
     /** Перевіряє, чи порожня бібліотека. */
     public boolean isEmpty() {
         return books.isEmpty();
+    }
+
+    /** Шукає книгу в бібліотеці за її унікальним UUID. */
+    public Book findByUuid(UUID uuid) {
+        if (uuid == null) {
+            return null;
+        }
+        for (int i = 0; i < books.size(); i++) {
+            Book book = books.get(i);
+            if (book.getUuid().equals(uuid)) {
+                return book;
+            }
+        }
+        return null;
     }
 
     /** Шукає книги за частковим збігом назви без урахування регістру. */
