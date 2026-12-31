@@ -67,6 +67,60 @@ public class Library {
         quantities.add(quantity);
     }
 
+    /** Оновлює існуючий об'єкт книги в колекції на новий об'єкт. */
+    public boolean update(Book existingObject, Book newObject) {
+        if (existingObject == null || newObject == null) {
+            return false;
+        }
+
+        int existingIndex = findIndex(existingObject);
+        if (existingIndex == -1) {
+            return false;
+        }
+
+        UUID originalUuid = books.get(existingIndex).getUuid();
+        newObject.setUuid(originalUuid);
+
+        for (int i = 0; i < books.size(); i++) {
+            if (i != existingIndex && books.get(i).equals(newObject)) {
+                quantities.set(i, quantities.get(i) + quantities.get(existingIndex));
+                books.remove(existingIndex);
+                quantities.remove(existingIndex);
+                return true;
+            }
+        }
+
+        books.set(existingIndex, newObject);
+        return true;
+    }
+
+    /** Видаляє існуючий об'єкт книги з колекції разом із його кількістю. */
+    public boolean delete(Book existingObject) {
+        if (existingObject == null) {
+            return false;
+        }
+
+        int existingIndex = findIndex(existingObject);
+        if (existingIndex == -1) {
+            return false;
+        }
+
+        books.remove(existingIndex);
+        quantities.remove(existingIndex);
+        return true;
+    }
+
+    /** Знаходить індекс книги в колекції за equals або UUID. */
+    private int findIndex(Book target) {
+        for (int i = 0; i < books.size(); i++) {
+            Book current = books.get(i);
+            if (current.equals(target) || current.getUuid().equals(target.getUuid())) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
     /** Повертає незмінний список книг у бібліотеці. */
     public List<Book> getBooks() {
         return Collections.unmodifiableList(books);
