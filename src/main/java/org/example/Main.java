@@ -8,7 +8,7 @@ import java.util.NoSuchElementException;
 import java.util.Scanner;
 import java.util.UUID;
 
-/** Драйвер програми для роботи з бібліотекою книг, файлами JSON, пошуком за UUID та сортуванням. */
+/** Драйвер програми для роботи з бібліотекою книг, модифікацією, видаленням, пошуком та сортуванням. */
 public class Main {
 
     private static final Scanner SCANNER = new Scanner(System.in);
@@ -30,8 +30,10 @@ public class Main {
                 switch (choice) {
                     case "1" -> searchObjectMenu();
                     case "2" -> createObjectMenu();
-                    case "3" -> printAllBooks();
-                    case "4" -> sortBooksMenu();
+                    case "3" -> modifyBookMenu();
+                    case "4" -> deleteBookMenu();
+                    case "5" -> printAllBooks();
+                    case "6" -> sortBooksMenu();
                     case "0" -> working = false;
                     default -> System.out.println("Виберіть вірний пункт меню.");
                 }
@@ -47,7 +49,7 @@ public class Main {
 
     /** Виводить інформаційну шапку програми. */
     private static void printHeader() {
-        System.out.println("Практична робота №16");
+        System.out.println("Лабораторна робота №17");
         System.out.println("Виконав: Бондаренко К.О., група ІН-41/1");
         System.out.println(LIBRARY.getName() + " (" + LIBRARY.getAddress() + ")");
     }
@@ -56,9 +58,171 @@ public class Main {
     private static void printMenu() {
         System.out.println("\n1. Пошук об'єкта");
         System.out.println("2. Створити новий об'єкт");
-        System.out.println("3. Вивести інформацію про всі об'єкти");
-        System.out.println("4. Вивести відсортовану інформацію про всі книги");
+        System.out.println("3. Модифікувати книгу");
+        System.out.println("4. Видалити книгу");
+        System.out.println("5. Вивести інформацію про всі об'єкти");
+        System.out.println("6. Вивести відсортовану інформацію про всі книги");
         System.out.println("0. Завершити роботу програми");
+    }
+
+    /** Дозволяє обрати книгу, змінити один із її атрибутів та оновити через Library.update(). */
+    private static void modifyBookMenu() {
+        if (LIBRARY.isEmpty()) {
+            System.out.println("Бібліотека порожня. Модифікація неможлива.");
+            return;
+        }
+
+        printAllBooks();
+        int number = INPUT.readInt("Введіть номер книги для модифікації (0 для повернення): ");
+        if (number == 0) {
+            System.out.println("Повернення до головного меню.");
+            return;
+        }
+        if (number < 1 || number > LIBRARY.size()) {
+            System.out.println("Книгу з таким номером не знайдено.");
+            return;
+        }
+
+        Book existing = LIBRARY.getBooks().get(number - 1);
+        Book updated = copyBook(existing);
+
+        System.out.println("\nОберіть атрибут для зміни:");
+        System.out.println("1. Назва");
+        System.out.println("2. Автор");
+        System.out.println("3. Ціна");
+        System.out.println("4. Рік видання");
+        System.out.println("5. Країна видання");
+        System.out.println("6. Кількість сторінок");
+        System.out.println("7. Жанр");
+        if (updated instanceof EBook) {
+            System.out.println("8. Формат файлу");
+            System.out.println("9. Розмір файлу (МБ)");
+        } else if (updated instanceof PaperBook) {
+            System.out.println("8. Тип обкладинки");
+            System.out.println("9. Вага книги (г)");
+        } else if (updated instanceof AudioBook) {
+            System.out.println("8. Диктор");
+            System.out.println("9. Тривалість (хв)");
+        } else if (updated instanceof InteractiveBook) {
+            System.out.println("8. Платформа");
+            System.out.println("9. Кількість інтерактивних елементів");
+        }
+        System.out.println("0. Скасувати");
+
+        String fieldChoice = INPUT.readLine("Вибрано: ");
+        if ("0".equals(fieldChoice)) {
+            System.out.println("Модифікацію скасовано.");
+            return;
+        }
+
+        try {
+            boolean applied = applyFieldChange(updated, fieldChoice);
+            if (!applied) {
+                System.out.println("Невірний пункт атрибута.");
+                return;
+            }
+
+            boolean ok = LIBRARY.update(existing, updated);
+            if (ok) {
+                System.out.println("Книгу успішно оновлено: " + updated);
+            } else {
+                System.out.println("Помилка: книгу не знайдено в бібліотеці.");
+            }
+        } catch (IllegalArgumentException e) {
+            System.out.println("Помилка валідації: " + e.getMessage());
+            System.out.println("Зміни не збережено.");
+        }
+    }
+
+    /** Застосовує зміну обраного поля до копії книги. */
+    private static boolean applyFieldChange(Book book, String choice) {
+        switch (choice) {
+            case "1" -> book.setTitle(INPUT.readNonEmptyLine("Нова назва: "));
+            case "2" -> book.setAuthor(INPUT.readNonEmptyLine("Новий автор: "));
+            case "3" -> book.setPrice(INPUT.readInt("Нова ціна: "));
+            case "4" -> book.setYear(INPUT.readInt("Новий рік видання: "));
+            case "5" -> book.setCountry(INPUT.readNonEmptyLine("Нова країна видання: "));
+            case "6" -> book.setPages(INPUT.readInt("Нова кількість сторінок: "));
+            case "7" -> book.setGenre(INPUT.readGenre());
+            case "8" -> {
+                if (book instanceof EBook) {
+                    ((EBook) book).setFileFormat(INPUT.readNonEmptyLine("Новий формат файлу: "));
+                } else if (book instanceof PaperBook) {
+                    ((PaperBook) book).setCoverType(INPUT.readNonEmptyLine("Новий тип обкладинки: "));
+                } else if (book instanceof AudioBook) {
+                    ((AudioBook) book).setNarrator(INPUT.readNonEmptyLine("Новий диктор: "));
+                } else if (book instanceof InteractiveBook) {
+                    ((InteractiveBook) book).setPlatform(INPUT.readNonEmptyLine("Нова платформа: "));
+                } else {
+                    return false;
+                }
+            }
+            case "9" -> {
+                if (book instanceof EBook) {
+                    ((EBook) book).setFileSizeMb(INPUT.readDouble("Новий розмір файлу (МБ): "));
+                } else if (book instanceof PaperBook) {
+                    ((PaperBook) book).setWeightGrams(INPUT.readInt("Нова вага книги (г): "));
+                } else if (book instanceof AudioBook) {
+                    ((AudioBook) book).setDurationMinutes(INPUT.readInt("Нова тривалість (хв): "));
+                } else if (book instanceof InteractiveBook) {
+                    ((InteractiveBook) book).setInteractiveElements(INPUT.readInt("Нова кількість інтерактивних елементів: "));
+                } else {
+                    return false;
+                }
+            }
+            default -> {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** Створює копію книги відповідного підкласу для безпечної модифікації. */
+    private static Book copyBook(Book original) {
+        if (original instanceof EBook) {
+            return new EBook((EBook) original);
+        } else if (original instanceof PaperBook) {
+            return new PaperBook((PaperBook) original);
+        } else if (original instanceof AudioBook) {
+            return new AudioBook((AudioBook) original);
+        } else if (original instanceof InteractiveBook) {
+            return new InteractiveBook((InteractiveBook) original);
+        }
+        throw new IllegalArgumentException("Непідтримуваний тип книги для копіювання.");
+    }
+
+    /** Дозволяє обрати книгу, підтвердити дію та видалити її через Library.delete(). */
+    private static void deleteBookMenu() {
+        if (LIBRARY.isEmpty()) {
+            System.out.println("Бібліотека порожня. Видалення неможливе.");
+            return;
+        }
+
+        printAllBooks();
+        int number = INPUT.readInt("Введіть номер книги для видалення (0 для повернення): ");
+        if (number == 0) {
+            System.out.println("Повернення до головного меню.");
+            return;
+        }
+        if (number < 1 || number > LIBRARY.size()) {
+            System.out.println("Книгу з таким номером не знайдено.");
+            return;
+        }
+
+        Book target = LIBRARY.getBooks().get(number - 1);
+        System.out.println("Обрано для видалення: " + target);
+        String confirm = INPUT.readLine("Підтвердити видалення? (так/ні): ");
+        if (!confirm.equalsIgnoreCase("так") && !confirm.equalsIgnoreCase("yes") && !confirm.equalsIgnoreCase("y")) {
+            System.out.println("Видалення скасовано.");
+            return;
+        }
+
+        boolean deleted = LIBRARY.delete(target);
+        if (deleted) {
+            System.out.println("Книгу успішно видалено.");
+        } else {
+            System.out.println("Помилка: книгу не знайдено в бібліотеці.");
+        }
     }
 
     /** Відображає підменю пошуку об'єктів у бібліотеці за різними критеріями. */
