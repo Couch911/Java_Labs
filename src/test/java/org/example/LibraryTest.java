@@ -7,6 +7,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -46,7 +47,8 @@ class LibraryTest {
     @Test
     void testSearchMethodsInLibrary() {
         Library library = new Library("Центральна бібліотека", "м. Суми");
-        library.addNewBook(new PaperBook("Кобзар", "Тарас Шевченко", 350, 1840, "Україна", 720, Genre.POETRY, "Тверда", 650), 2);
+        PaperBook kobzar = new PaperBook("Кобзар", "Тарас Шевченко", 350, 1840, "Україна", 720, Genre.POETRY, "Тверда", 650);
+        library.addNewBook(kobzar, 2);
         library.addNewBook(new EBook("Дюна", "Френк Герберт", 280, 1965, "США", 896, Genre.FANTASY, "EPUB", 5.4), 1);
         library.addNewBook(new AudioBook("Відьмак", "Анджей Сапковський", 390, 1993, "Польща", 320, Genre.FANTASY, "Петро Іванов", 640), 3);
 
@@ -54,11 +56,14 @@ class LibraryTest {
         List<Book> byAuthor = library.findByAuthor("шевченко");
         List<Book> byGenre = library.findByGenre(Genre.FANTASY);
         List<Book> byPrice = library.findByMaxPrice(350);
+        Book byUuid = library.findByUuid(kobzar.getUuid());
 
         assertEquals(1, byTitle.size());
         assertEquals(1, byAuthor.size());
         assertEquals(2, byGenre.size());
         assertEquals(2, byPrice.size());
+        assertEquals(kobzar, byUuid);
+        assertNull(library.findByUuid(UUID.randomUUID()));
         assertEquals(3, library.size());
     }
 
@@ -76,6 +81,65 @@ class LibraryTest {
         assertEquals("Дюна", sorted.get(1).getTitle());
         assertEquals("Кобзар", sorted.get(2).getTitle());
         assertEquals("Кобзар", library.getBooks().get(0).getTitle());
+    }
+
+    @Test
+    void testUpdateExistingAndMissingBook() {
+        Library library = new Library("Центральна бібліотека", "м. Суми");
+        EBook original = new EBook("Дюна", "Френк Герберт", 280, 1965, "США", 896, Genre.FANTASY, "EPUB", 5.4);
+        UUID originalUuid = original.getUuid();
+        library.addNewBook(original, 3);
+
+        EBook updated = new EBook(original);
+        updated.setPrice(340);
+        updated.setFileFormat("PDF");
+
+        assertTrue(library.update(original, updated));
+        assertEquals(1, library.size());
+        assertEquals(3, library.getQuantity(updated));
+        assertEquals(340, library.getBooks().get(0).getPrice());
+        assertEquals(originalUuid, library.getBooks().get(0).getUuid());
+
+        PaperBook missing = new PaperBook("1984", "Джордж Орвелл", 420, 1949, "Велика Британія", 328, Genre.FICTION, "Тверда", 480);
+        assertFalse(library.update(missing, updated));
+        assertFalse(library.update(null, updated));
+        assertFalse(library.update(updated, null));
+    }
+
+    @Test
+    void testUpdateMergesQuantityWhenBecomingDuplicate() {
+        Library library = new Library("Центральна бібліотека", "м. Суми");
+        EBook book1 = new EBook("Дюна", "Френк Герберт", 280, 1965, "США", 896, Genre.FANTASY, "EPUB", 5.4);
+        EBook book2 = new EBook("Дюна", "Френк Герберт", 310, 1965, "США", 896, Genre.FANTASY, "EPUB", 5.4);
+
+        library.addNewBook(book1, 2);
+        library.addNewBook(book2, 4);
+
+        EBook modified = new EBook(book2);
+        modified.setPrice(280);
+
+        assertTrue(library.update(book2, modified));
+        assertEquals(1, library.size());
+        assertEquals(6, library.getQuantity(book1));
+    }
+
+    @Test
+    void testDeleteExistingMissingAndEmptyLibrary() {
+        Library library = new Library("Центральна бібліотека", "м. Суми");
+        PaperBook book1 = new PaperBook("Кобзар", "Тарас Шевченко", 350, 1840, "Україна", 720, Genre.POETRY, "Тверда", 650);
+        EBook book2 = new EBook("Дюна", "Френк Герберт", 280, 1965, "США", 896, Genre.FANTASY, "EPUB", 5.4);
+
+        assertFalse(library.delete(book1));
+        assertFalse(library.delete(null));
+
+        library.addNewBook(book1, 2);
+        library.addNewBook(book2, 5);
+
+        assertTrue(library.delete(book1));
+        assertEquals(1, library.size());
+        assertEquals(0, library.getQuantity(book1));
+        assertEquals(5, library.getQuantity(book2));
+        assertFalse(library.delete(book1));
     }
 
     @Test
