@@ -20,13 +20,15 @@ import org.example.BookJsonStorage;
 import org.example.EBook;
 import org.example.Genre;
 import org.example.InteractiveBook;
+import org.example.InvalidFieldValueException;
 import org.example.Library;
+import org.example.ObjectNotFoundException;
 import org.example.PaperBook;
 
 import java.util.List;
 import java.util.UUID;
 
-/** JavaFX-застосунок для перегляду бібліотеки книг, додавання та пошуку за UUID. */
+/** JavaFX-застосунок для перегляду бібліотеки книг, додавання, видалення та пошуку за UUID. */
 public class MainApp extends Application {
 
     private static final String DATA_FILE = "input.json";
@@ -131,6 +133,8 @@ public class MainApp extends Application {
                 pagesField.clear();
             } catch (NumberFormatException e) {
                 statusLabel.setText("Помилка: перевірте числові поля.");
+            } catch (InvalidFieldValueException e) {
+                statusLabel.setText("Помилка валідації: " + e.getMessage());
             } catch (IllegalArgumentException e) {
                 statusLabel.setText("Помилка: " + e.getMessage());
             }
@@ -170,6 +174,25 @@ public class MainApp extends Application {
             }
         });
 
+        Button deleteButton = new Button("Видалити обрану");
+        deleteButton.setOnAction(event -> {
+            int idx = shortListView.getSelectionModel().getSelectedIndex();
+            if (idx < 0 || idx >= library.size()) {
+                statusLabel.setText("Оберіть книгу зі списку для видалення.");
+                return;
+            }
+            Book selected = library.getBooks().get(idx);
+            try {
+                library.delete(selected);
+                refreshShortList();
+                uuidSearchField.clear();
+                detailsArea.clear();
+                statusLabel.setText("Видалено: " + selected.getTitle());
+            } catch (ObjectNotFoundException e) {
+                statusLabel.setText("Помилка видалення: " + e.getMessage());
+            }
+        });
+
         shortListView.setOnMouseClicked(event -> {
             int idx = shortListView.getSelectionModel().getSelectedIndex();
             if (idx >= 0 && idx < library.size()) {
@@ -182,14 +205,14 @@ public class MainApp extends Application {
         detailsArea.setWrapText(true);
         detailsArea.setPrefRowCount(5);
 
-        HBox searchRow = new HBox(8, uuidSearchField, searchButton);
+        HBox searchRow = new HBox(8, uuidSearchField, searchButton, deleteButton);
         VBox root = new VBox(10,
                 new Label("Додавання книги до бібліотеки"),
                 formGrid,
                 statusLabel,
                 new Label("Колекція книг (коротко):"),
                 shortListView,
-                new Label("Пошук за UUID:"),
+                new Label("Пошук за UUID / видалення:"),
                 searchRow,
                 detailsArea
         );
