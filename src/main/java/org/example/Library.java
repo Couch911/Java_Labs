@@ -29,7 +29,7 @@ public class Library {
     /** Встановлює назву бібліотеки. */
     public void setName(String name) {
         if (name == null || name.isBlank()) {
-            throw new IllegalArgumentException("Назва бібліотеки не може бути порожньою");
+            throw new InvalidFieldValueException("Назва бібліотеки не може бути порожньою");
         }
         this.name = name.trim();
     }
@@ -42,7 +42,7 @@ public class Library {
     /** Встановлює адресу бібліотеки. */
     public void setAddress(String address) {
         if (address == null || address.isBlank()) {
-            throw new IllegalArgumentException("Адреса бібліотеки не може бути порожньою");
+            throw new InvalidFieldValueException("Адреса бібліотеки не може бути порожньою");
         }
         this.address = address.trim();
     }
@@ -50,10 +50,10 @@ public class Library {
     /** Додає книгу з указаною кількістю або збільшує кількість існуючої книги. */
     public void addNewBook(Book bk, int quantity) {
         if (bk == null) {
-            throw new IllegalArgumentException("Книга не може бути null");
+            throw new InvalidFieldValueException("Книга не може бути null");
         }
         if (quantity <= 0) {
-            throw new IllegalArgumentException("Кількість примірників має бути більшою за 0, отримано: " + quantity);
+            throw new InvalidFieldValueException("Кількість примірників має бути більшою за 0, отримано: " + quantity);
         }
 
         for (int i = 0; i < books.size(); i++) {
@@ -67,15 +67,18 @@ public class Library {
         quantities.add(quantity);
     }
 
-    /** Оновлює існуючий об'єкт книги в колекції на новий об'єкт. */
+    /** Оновлює існуючий об'єкт книги в колекції на новий або кидає ObjectNotFoundException. */
     public boolean update(Book existingObject, Book newObject) {
-        if (existingObject == null || newObject == null) {
-            return false;
+        if (newObject == null) {
+            throw new InvalidFieldValueException("Новий об'єкт книги не може бути null");
+        }
+        if (existingObject == null) {
+            throw new ObjectNotFoundException("Книгу для оновлення не знайдено");
         }
 
         int existingIndex = findIndex(existingObject);
         if (existingIndex == -1) {
-            return false;
+            throw new ObjectNotFoundException("Книгу '" + existingObject.getTitle() + "' не знайдено в бібліотеці");
         }
 
         UUID originalUuid = books.get(existingIndex).getUuid();
@@ -94,15 +97,15 @@ public class Library {
         return true;
     }
 
-    /** Видаляє існуючий об'єкт книги з колекції разом із його кількістю. */
+    /** Видаляє існуючий об'єкт книги з колекції або кидає ObjectNotFoundException. */
     public boolean delete(Book existingObject) {
         if (existingObject == null) {
-            return false;
+            throw new ObjectNotFoundException("Книгу для видалення не знайдено");
         }
 
         int existingIndex = findIndex(existingObject);
         if (existingIndex == -1) {
-            return false;
+            throw new ObjectNotFoundException("Книгу '" + existingObject.getTitle() + "' не знайдено в бібліотеці");
         }
 
         books.remove(existingIndex);
