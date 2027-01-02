@@ -49,7 +49,7 @@ public class Main {
 
     /** Виводить інформаційну шапку програми. */
     private static void printHeader() {
-        System.out.println("Лабораторна робота №17");
+        System.out.println("Лабораторна робота №18");
         System.out.println("Виконав: Бондаренко К.О., група ІН-41/1");
         System.out.println(LIBRARY.getName() + " (" + LIBRARY.getAddress() + ")");
     }
@@ -122,14 +122,15 @@ public class Main {
                 return;
             }
 
-            boolean ok = LIBRARY.update(existing, updated);
-            if (ok) {
-                System.out.println("Книгу успішно оновлено: " + updated);
-            } else {
-                System.out.println("Помилка: книгу не знайдено в бібліотеці.");
-            }
-        } catch (IllegalArgumentException e) {
+            LIBRARY.update(existing, updated);
+            System.out.println("Книгу успішно оновлено: " + updated);
+        } catch (InvalidFieldValueException e) {
             System.out.println("Помилка валідації: " + e.getMessage());
+            System.out.println("Зміни не збережено.");
+        } catch (ObjectNotFoundException e) {
+            System.out.println("Помилка пошуку: " + e.getMessage());
+        } catch (IllegalArgumentException e) {
+            System.out.println("Помилка: " + e.getMessage());
             System.out.println("Зміни не збережено.");
         }
     }
@@ -188,7 +189,7 @@ public class Main {
         } else if (original instanceof InteractiveBook) {
             return new InteractiveBook((InteractiveBook) original);
         }
-        throw new IllegalArgumentException("Непідтримуваний тип книги для копіювання.");
+        throw new InvalidFieldValueException("Непідтримуваний тип книги для копіювання.");
     }
 
     /** Дозволяє обрати книгу, підтвердити дію та видалити її через Library.delete(). */
@@ -217,11 +218,11 @@ public class Main {
             return;
         }
 
-        boolean deleted = LIBRARY.delete(target);
-        if (deleted) {
+        try {
+            LIBRARY.delete(target);
             System.out.println("Книгу успішно видалено.");
-        } else {
-            System.out.println("Помилка: книгу не знайдено в бібліотеці.");
+        } catch (ObjectNotFoundException e) {
+            System.out.println("Помилка видалення: " + e.getMessage());
         }
     }
 
@@ -363,6 +364,9 @@ public class Main {
                     base.country(), base.pages(), base.genre(), fileFormat, fileSizeMb);
             LIBRARY.addNewBook(eBook, quantity);
             System.out.println("Електронну книгу додано (кількість: " + LIBRARY.getQuantity(eBook) + "): " + eBook);
+        } catch (InvalidFieldValueException e) {
+            System.out.println("Помилка валідації: " + e.getMessage());
+            System.out.println("Електронну книгу не створено.");
         } catch (IllegalArgumentException e) {
             System.out.println("Помилка: " + e.getMessage());
             System.out.println("Електронну книгу не створено.");
@@ -382,6 +386,9 @@ public class Main {
                     base.country(), base.pages(), base.genre(), coverType, weightGrams);
             LIBRARY.addNewBook(paperBook, quantity);
             System.out.println("Паперову книгу додано (кількість: " + LIBRARY.getQuantity(paperBook) + "): " + paperBook);
+        } catch (InvalidFieldValueException e) {
+            System.out.println("Помилка валідації: " + e.getMessage());
+            System.out.println("Паперову книгу не створено.");
         } catch (IllegalArgumentException e) {
             System.out.println("Помилка: " + e.getMessage());
             System.out.println("Паперову книгу не створено.");
@@ -401,6 +408,9 @@ public class Main {
                     base.country(), base.pages(), base.genre(), narrator, durationMinutes);
             LIBRARY.addNewBook(audioBook, quantity);
             System.out.println("Аудіокнигу додано (кількість: " + LIBRARY.getQuantity(audioBook) + "): " + audioBook);
+        } catch (InvalidFieldValueException e) {
+            System.out.println("Помилка валідації: " + e.getMessage());
+            System.out.println("Аудіокнигу не створено.");
         } catch (IllegalArgumentException e) {
             System.out.println("Помилка: " + e.getMessage());
             System.out.println("Аудіокнигу не створено.");
@@ -420,6 +430,9 @@ public class Main {
                     base.country(), base.pages(), base.genre(), platform, interactiveElements);
             LIBRARY.addNewBook(interactiveBook, quantity);
             System.out.println("Інтерактивну книгу додано (кількість: " + LIBRARY.getQuantity(interactiveBook) + "): " + interactiveBook);
+        } catch (InvalidFieldValueException e) {
+            System.out.println("Помилка валідації: " + e.getMessage());
+            System.out.println("Інтерактивну книгу не створено.");
         } catch (IllegalArgumentException e) {
             System.out.println("Помилка: " + e.getMessage());
             System.out.println("Інтерактивну книгу не створено.");

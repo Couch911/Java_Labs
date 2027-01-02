@@ -32,7 +32,7 @@ public abstract class Book implements Comparable<Book>, Identifiable {
     /** Створює копію існуючої книги з новим UUID. */
     public Book(Book other) {
         if (other == null) {
-            throw new IllegalArgumentException("Об'єкт для копіювання не може бути null");
+            throw new InvalidFieldValueException("Об'єкт для копіювання не може бути null");
         }
         this.uuid = UUID.randomUUID();
         this.title = other.title;
@@ -53,7 +53,7 @@ public abstract class Book implements Comparable<Book>, Identifiable {
     /** Встановлює UUID при відновленні книги з файлу. */
     void setUuid(UUID uuid) {
         if (uuid == null) {
-            throw new IllegalArgumentException("UUID не може бути null");
+            throw new InvalidFieldValueException("UUID не може бути null");
         }
         this.uuid = uuid;
     }
@@ -91,7 +91,7 @@ public abstract class Book implements Comparable<Book>, Identifiable {
     /** Встановлює ціну книги. */
     public void setPrice(int price) {
         if (price <= 0) {
-            throw new IllegalArgumentException("Ціна повинна бути більшою за 0, отримано: " + price);
+            throw new InvalidFieldValueException("Ціна повинна бути більшою за 0, отримано: " + price);
         }
         this.price = price;
     }
@@ -105,7 +105,7 @@ public abstract class Book implements Comparable<Book>, Identifiable {
     public void setYear(int year) {
         int currentYear = Year.now().getValue();
         if (year < 1 || year > currentYear) {
-            throw new IllegalArgumentException("Рік видання повинен бути в межах 1–"
+            throw new InvalidFieldValueException("Рік видання повинен бути в межах 1-"
                     + currentYear + ", отримано: " + year);
         }
         this.year = year;
@@ -129,7 +129,7 @@ public abstract class Book implements Comparable<Book>, Identifiable {
     /** Встановлює кількість сторінок книги. */
     public void setPages(int pages) {
         if (pages <= 0) {
-            throw new IllegalArgumentException("Кількість сторінок повинна бути більшою за 0, отримано: " + pages);
+            throw new InvalidFieldValueException("Кількість сторінок повинна бути більшою за 0, отримано: " + pages);
         }
         this.pages = pages;
     }
@@ -142,7 +142,7 @@ public abstract class Book implements Comparable<Book>, Identifiable {
     /** Встановлює жанр книги. */
     public void setGenre(Genre genre) {
         if (genre == null) {
-            throw new IllegalArgumentException("Жанр не може бути порожнім");
+            throw new InvalidFieldValueException("Жанр не може бути порожнім");
         }
         this.genre = genre;
     }
@@ -150,7 +150,7 @@ public abstract class Book implements Comparable<Book>, Identifiable {
     /** Перевіряє, що рядок не null і не порожній. */
     protected String checkEmpty(String value, String fieldName) {
         if (value == null || value.isBlank()) {
-            throw new IllegalArgumentException(fieldName + " не може бути порожнім значенням");
+            throw new InvalidFieldValueException(fieldName + " не може бути порожнім значенням");
         }
         return value.trim();
     }

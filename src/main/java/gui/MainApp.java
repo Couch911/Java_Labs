@@ -198,7 +198,7 @@ public class MainApp extends Application {
 
         refreshShortList();
 
-        stage.setTitle("Бібліотека — UUID та пошук (ЛР №16)");
+        stage.setTitle("Бібліотека — UUID та пошук");
         stage.setScene(new Scene(root, 720, 620));
         stage.show();
     }
