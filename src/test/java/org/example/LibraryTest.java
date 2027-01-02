@@ -37,11 +37,11 @@ class LibraryTest {
         Library library = new Library("Центральна бібліотека", "м. Суми");
         PaperBook book = new PaperBook("1984", "Джордж Орвелл", 420, 1949, "Велика Британія", 328, Genre.FICTION, "Тверда", 480);
 
-        assertThrows(IllegalArgumentException.class, () -> library.addNewBook(null, 2));
-        assertThrows(IllegalArgumentException.class, () -> library.addNewBook(book, 0));
-        assertThrows(IllegalArgumentException.class, () -> library.addNewBook(book, -5));
-        assertThrows(IllegalArgumentException.class, () -> new Library("  ", "м. Суми"));
-        assertThrows(IllegalArgumentException.class, () -> new Library("Центральна бібліотека", ""));
+        assertThrows(InvalidFieldValueException.class, () -> library.addNewBook(null, 2));
+        assertThrows(InvalidFieldValueException.class, () -> library.addNewBook(book, 0));
+        assertThrows(InvalidFieldValueException.class, () -> library.addNewBook(book, -5));
+        assertThrows(InvalidFieldValueException.class, () -> new Library("  ", "м. Суми"));
+        assertThrows(InvalidFieldValueException.class, () -> new Library("Центральна бібліотека", ""));
     }
 
     @Test
@@ -101,9 +101,9 @@ class LibraryTest {
         assertEquals(originalUuid, library.getBooks().get(0).getUuid());
 
         PaperBook missing = new PaperBook("1984", "Джордж Орвелл", 420, 1949, "Велика Британія", 328, Genre.FICTION, "Тверда", 480);
-        assertFalse(library.update(missing, updated));
-        assertFalse(library.update(null, updated));
-        assertFalse(library.update(updated, null));
+        assertThrows(ObjectNotFoundException.class, () -> library.update(missing, updated));
+        assertThrows(ObjectNotFoundException.class, () -> library.update(null, updated));
+        assertThrows(InvalidFieldValueException.class, () -> library.update(updated, null));
     }
 
     @Test
@@ -129,8 +129,8 @@ class LibraryTest {
         PaperBook book1 = new PaperBook("Кобзар", "Тарас Шевченко", 350, 1840, "Україна", 720, Genre.POETRY, "Тверда", 650);
         EBook book2 = new EBook("Дюна", "Френк Герберт", 280, 1965, "США", 896, Genre.FANTASY, "EPUB", 5.4);
 
-        assertFalse(library.delete(book1));
-        assertFalse(library.delete(null));
+        assertThrows(ObjectNotFoundException.class, () -> library.delete(book1));
+        assertThrows(ObjectNotFoundException.class, () -> library.delete(null));
 
         library.addNewBook(book1, 2);
         library.addNewBook(book2, 5);
@@ -139,7 +139,7 @@ class LibraryTest {
         assertEquals(1, library.size());
         assertEquals(0, library.getQuantity(book1));
         assertEquals(5, library.getQuantity(book2));
-        assertFalse(library.delete(book1));
+        assertThrows(ObjectNotFoundException.class, () -> library.delete(book1));
     }
 
     @Test
